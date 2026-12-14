@@ -8,6 +8,28 @@ import React, {
 
 export type PageNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
+export const PAGE_ROUTES: Record<PageNumber, string> = {
+  1: '#/welcome',
+  2: '#/love-question',
+  3: '#/choose-your-gift',
+  4: '#/our-memories',
+  5: '#/love-quiz',
+  6: '#/special-message',
+  7: '#/make-a-wish',
+  8: '#/birthday-surprise',
+};
+
+const ROUTE_TO_PAGE: Record<string, PageNumber> = {
+  '#/welcome': 1,
+  '#/love-question': 2,
+  '#/choose-your-gift': 3,
+  '#/our-memories': 4,
+  '#/love-quiz': 5,
+  '#/special-message': 6,
+  '#/make-a-wish': 7,
+  '#/birthday-surprise': 8,
+};
+
 interface PersistedState {
   currentPage: PageNumber;
   maxReachedPage: PageNumber;
@@ -32,10 +54,13 @@ const DEFAULT_STATE: PersistedState = {
   candleBlown: false,
 };
 
-function parseHashPage(): PageNumber | null {
-  const match = window.location.hash.match(/^#\/page\/([1-8])$/);
-  if (!match) return null;
-  return Number(match[1]) as PageNumber;
+function parseHashPage(): { page: PageNumber | null; isInvalid: boolean } {
+  const rawHash = window.location.hash.trim().replace(/\/+$/, '');
+  if (!rawHash || rawHash === '#') {
+    return { page: null, isInvalid: false };
+  }
+  const matched = ROUTE_TO_PAGE[rawHash.toLowerCase()] ?? null;
+  return { page: matched, isInvalid: matched === null };
 }
 
 function loadInitialState(): PersistedState {
@@ -44,9 +69,16 @@ function loadInitialState(): PersistedState {
     const parsed: PersistedState = raw
       ? { ...DEFAULT_STATE, ...JSON.parse(raw) }
       : DEFAULT_STATE;
-    const hashPage = parseHashPage();
-    if (hashPage && hashPage <= parsed.maxReachedPage) {
-      return { ...parsed, currentPage: hashPage };
+    const { page, isInvalid } = parseHashPage();
+    if (isInvalid) {
+      return { ...parsed, currentPage: 1 };
+    }
+    if (page) {
+      return {
+        ...parsed,
+        currentPage: page,
+        maxReachedPage: page > parsed.maxReachedPage ? page : parsed.maxReachedPage,
+      };
     }
     return parsed;
   } catch {
@@ -84,23 +116,32 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({
 
   // Sync URL hash with current page
   useEffect(() => {
-    const targetHash = `#/page/${state.currentPage}`;
+    const targetHash = PAGE_ROUTES[state.currentPage];
     if (window.location.hash !== targetHash) {
       window.history.pushState(null, '', targetHash);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [state.currentPage]);
 
-  // Support browser back/forward buttons without allowing skipping ahead
+  // Support browser back/forward buttons, direct links, and invalid route redirects
   useEffect(() => {
     const handleHashChange = () => {
-      const hashPage = parseHashPage();
-      if (!hashPage) return;
+      const { page, isInvalid } = parseHashPage();
+      if (isInvalid) {
+        window.history.replaceState(null, '', PAGE_ROUTES[1]);
+        setState((prev) =>
+          prev.currentPage === 1 ? prev : { ...prev, currentPage: 1 }
+        );
+        return;
+      }
+      if (!page) return;
       setState((prev) => {
-        const safePage =
-          hashPage <= prev.maxReachedPage ? hashPage : prev.maxReachedPage;
-        if (safePage === prev.currentPage) return prev;
-        return { ...prev, currentPage: safePage };
+        if (page === prev.currentPage) return prev;
+        return {
+          ...prev,
+          currentPage: page,
+          maxReachedPage: page > prev.maxReachedPage ? page : prev.maxReachedPage,
+        };
       });
     };
     window.addEventListener('hashchange', handleHashChange);

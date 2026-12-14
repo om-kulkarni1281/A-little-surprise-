@@ -197,5 +197,34 @@ describe('Birthday Surprise 8-Page Journey', () => {
     await waitFor(() => {
       expect(screen.getByText(/Happy Birthday, once again!/i)).toBeInTheDocument();
     });
+    expect(window.location.hash).toBe('#/birthday-surprise');
   }, 15000);
+
+  it('supports direct named routes, hashchange navigation, and redirects invalid routes to #/welcome', async () => {
+    // Direct link to Page 4
+    window.location.hash = '#/our-memories';
+    render(<App />);
+    await waitFor(() => {
+      expect(screen.getByText(/Our Beautiful Memories/i)).toBeInTheDocument();
+    });
+
+    // Browser hashchange to Page 7
+    act(() => {
+      window.location.hash = '#/make-a-wish';
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    await waitFor(() => {
+      expect(screen.getByText(/Make a Wish\.\.\./i)).toBeInTheDocument();
+    });
+
+    // Invalid route redirects to #/welcome
+    act(() => {
+      window.location.hash = '#/non-existent-page';
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    await waitFor(() => {
+      expect(screen.getByText(/Happy Birthday, My Love!/i)).toBeInTheDocument();
+    });
+    expect(window.location.hash).toBe('#/welcome');
+  });
 });
