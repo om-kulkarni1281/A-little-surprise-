@@ -145,12 +145,12 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({
     const romantic = new Audio(SITE_ASSETS.romanticAudio);
     romantic.loop = true;
     romantic.preload = 'auto';
-    romantic.volume = 0.7;
+    romantic.volume = 0.38;
 
     const birthday = new Audio(SITE_ASSETS.birthdayAudio);
     birthday.loop = true;
     birthday.preload = 'auto';
-    birthday.volume = 0.85;
+    birthday.volume = 0.65;
 
     const onRomanticPlay = () => {
       if (activeTrackRef.current === 'romantic') {
@@ -319,7 +319,7 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({
     const romantic = romanticAudioRef.current;
     if (!romantic) return;
     romantic.muted = isMuted;
-    romantic.volume = 0.7;
+    romantic.volume = 0.38;
     if (romantic.paused) {
       const p = romantic.play();
       if (p && typeof p.catch === 'function') {
@@ -352,7 +352,7 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({
           romantic.volume = Math.max(0, romantic.volume - 0.15);
         } else {
           romantic.pause();
-          romantic.volume = 0.7;
+          romantic.volume = 0.38;
           if (fadeIntervalRef.current !== null) {
             window.clearInterval(fadeIntervalRef.current);
             fadeIntervalRef.current = null;
@@ -435,7 +435,7 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({
       birthdayAudioRef.current.currentTime = 0;
     }
     if (romanticAudioRef.current) {
-      romanticAudioRef.current.volume = 0.7;
+      romanticAudioRef.current.volume = 0.38;
       romanticAudioRef.current.currentTime = 0;
     }
     setActiveTrack('romantic');

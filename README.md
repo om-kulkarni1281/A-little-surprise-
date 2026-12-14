@@ -26,8 +26,8 @@ Replace the 7 placeholder files in `public/assets/images/memories/`:
 If you use `.jpg`, `.jpeg`, or `.png` files (for example `photo-1.jpg`), update the `src` paths in `src/data/content.ts` (`PAGE_4_CONTENT.photos`).
 
 ### 2. Romantic Background & Birthday Songs (`public/assets/audio/`)
-Built-in music-box tracks are included at:
-- `public/assets/audio/romantic-background.wav` (plays continuously across Pages 1–6)
+Built-in instrumental tracks are included at:
+- `public/assets/audio/romantic-instrumental.wav` (soft piano, acoustic guitar & ambient pad across Pages 1–6)
 - `public/assets/audio/happy-birthday.wav` (plays when blowing the candle on Page 7)
 
 To use your own custom songs (e.g. `.mp3` files), place them in `public/assets/audio/` and update `SITE_ASSETS.romanticAudio` / `SITE_ASSETS.birthdayAudio` in `src/data/content.ts`. Play/Pause and Mute/Unmute controls are always available in the top-right corner.
