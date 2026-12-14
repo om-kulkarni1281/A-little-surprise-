@@ -34,6 +34,7 @@ export interface QuizQuestion {
 
 export const SITE_ASSETS = {
   background: '/assets/images/birthday-background.jpg',
+  romanticAudio: '/assets/audio/romantic-background.wav',
   birthdayAudio: '/assets/audio/happy-birthday.wav',
   birthdayVideo: '/assets/video/birthday-video.mp4',
 };

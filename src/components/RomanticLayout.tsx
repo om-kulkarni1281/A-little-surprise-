@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useJourney } from '../context/JourneyContext';
+import { AutoplayPrompt } from './AutoplayPrompt';
 import { FloatingParticles } from './FloatingParticles';
 import { HeartProgress } from './HeartProgress';
 import { MusicControl } from './MusicControl';
@@ -46,6 +47,8 @@ export const RomanticLayout: React.FC<RomanticLayoutProps> = ({ children }) => {
       <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-6 sm:px-6 sm:py-8">
         {children}
       </main>
+
+      <AutoplayPrompt />
     </div>
   );
 };
