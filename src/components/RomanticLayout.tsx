@@ -22,7 +22,7 @@ export const RomanticLayout: React.FC<RomanticLayoutProps> = ({ children }) => {
       {/* Top Navigation & Progress Bar */}
       <header className="relative z-20 mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-4 pt-4 sm:px-6 sm:pt-5">
         <div className="flex min-w-[76px] items-center">
-          {currentPage > 1 ? (
+          {currentPage > 1 && (
             <button
               type="button"
               onClick={goBack}
@@ -32,10 +32,6 @@ export const RomanticLayout: React.FC<RomanticLayoutProps> = ({ children }) => {
               <ArrowLeft className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Back</span>
             </button>
-          ) : (
-            <span className="glass-pill rounded-full px-3 py-1.5 text-xs font-medium text-pink-200/90">
-              1 / 8
-            </span>
           )}
         </div>
 
