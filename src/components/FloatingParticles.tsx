@@ -20,7 +20,7 @@ export const FloatingParticles: React.FC = () => {
 
   return (
     <div
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      className="pointer-events-none fixed inset-0 z-[2] overflow-hidden"
       aria-hidden="true"
     >
       {FLOATING_ITEMS.map((item) => (

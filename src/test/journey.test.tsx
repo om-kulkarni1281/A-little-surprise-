@@ -37,6 +37,9 @@ describe('Birthday Surprise 8-Page Journey', () => {
 
     // PAGE 1: Birthday Welcome
     expect(screen.getByText(/Happy Birthday, My Love!/i)).toBeInTheDocument();
+    const bgLayer = document.querySelector('.romantic-bg-layer') as HTMLElement | null;
+    expect(bgLayer).toBeInTheDocument();
+    expect(bgLayer?.style.backgroundImage).toContain('/assets/images/birthday-background.jpg');
     fireEvent.click(screen.getByRole('button', { name: /OPEN YOUR SURPRISE/i }));
 
     // PAGE 2: The Cute Question

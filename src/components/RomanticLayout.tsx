@@ -13,9 +13,18 @@ export const RomanticLayout: React.FC<RomanticLayoutProps> = ({ children }) => {
   const { currentPage, goBack } = useJourney();
 
   return (
-    <div className="relative flex min-h-dvh flex-col">
+    <div className="relative isolate flex min-h-dvh flex-col">
       {/* Shared Dreamy Background */}
-      <div className="romantic-bg-layer" aria-hidden="true" />
+      <div
+        className="romantic-bg-layer"
+        style={{
+          backgroundImage: "url('/assets/images/birthday-background.jpg')",
+          backgroundSize: 'cover',
+          backgroundPosition: 'center center',
+          backgroundRepeat: 'no-repeat',
+        }}
+        aria-hidden="true"
+      />
       <div className="romantic-bg-overlay" aria-hidden="true" />
       <FloatingParticles />
 
