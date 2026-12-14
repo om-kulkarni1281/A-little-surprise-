@@ -211,8 +211,10 @@ export const PAGE_5_CONTENT = {
 };
 
 export const PAGE_6_CONTENT = {
-  heading: 'A Special Message for You ♡',
-  nextLabel: 'One More Surprise →',
+  heading: 'A Special Message for You ❤️',
+  subtitle: 'You have a little letter waiting for you...',
+  readButtonLabel: 'Read My Letter ❤️',
+  nextLabel: 'Continue →',
   letterParagraphs: [
     'Hey... ❤️',
     'Just a little reminder that you mean a lot to me.',

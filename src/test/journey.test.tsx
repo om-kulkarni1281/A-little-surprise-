@@ -135,12 +135,18 @@ describe('Birthday Surprise 8-Page Journey', () => {
     await waitFor(() => {
       expect(screen.getByText(/A Special Message for You/i)).toBeInTheDocument();
     });
+    vi.useFakeTimers();
     fireEvent.click(screen.getByRole('button', { name: /Open love letter envelope/i }));
+    act(() => {
+      vi.advanceTimersByTime(1400);
+    });
+    vi.useRealTimers();
+
     await waitFor(() => {
       expect(screen.getByText(/You are truly special to me\./i)).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /One More Surprise →/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Continue →/i }));
 
     // PAGE 7: Make a Wish
     await waitFor(() => {
