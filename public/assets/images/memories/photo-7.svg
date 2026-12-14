@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" width="600" height="720">
+  <defs>
+    <linearGradient id="bg7" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2a0e3a"/>
+      <stop offset="50%" stop-color="#be123c"/>
+      <stop offset="100%" stop-color="#fde68a"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="720" fill="url(#bg7)"/>
+  <circle cx="190" cy="180" r="70" fill="#fbcfe8" opacity="0.18"/>
+  <circle cx="430" cy="520" r="85" fill="#fde68a" opacity="0.16"/>
+  <path d="M300 420 C300 420 190 340 190 265 C190 225 222 195 260 195 C282 195 296 208 300 220 C304 208 318 195 340 195 C378 195 410 225 410 265 C410 340 300 420 300 420 Z" fill="#fff1f2" opacity="0.28"/>
+  <text x="300" y="500" text-anchor="middle" fill="#fff8f3" font-family="Georgia, serif" font-size="28" font-weight="600">Memory Photo 7</text>
+  <text x="300" y="542" text-anchor="middle" fill="#fde68a" font-family="sans-serif" font-size="16" opacity="0.88">Replace: public/assets/images/memories/photo-7.svg</text>
+</svg>

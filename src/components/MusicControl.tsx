@@ -1,0 +1,46 @@
+import React from 'react';
+import { Music, Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { useJourney } from '../context/JourneyContext';
+
+export const MusicControl: React.FC = () => {
+  const { isPlayingAudio, isMuted, audioMissing, toggleMute, togglePlayPause } =
+    useJourney();
+
+  return (
+    <div className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs text-pink-100">
+      <Music className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+      {audioMissing ? (
+        <span className="px-1 text-[11px] text-pink-200/80">
+          Song optional
+        </span>
+      ) : (
+        <>
+          <button
+            type="button"
+            onClick={togglePlayPause}
+            aria-label={isPlayingAudio ? 'Pause birthday song' : 'Play birthday song'}
+            className="flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-pink-300"
+          >
+            {isPlayingAudio ? (
+              <Pause className="h-3.5 w-3.5" />
+            ) : (
+              <Play className="h-3.5 w-3.5 translate-x-[1px]" />
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={toggleMute}
+            aria-label={isMuted ? 'Unmute birthday song' : 'Mute birthday song'}
+            className="flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-pink-300"
+          >
+            {isMuted ? (
+              <VolumeX className="h-3.5 w-3.5 text-rose-300" />
+            ) : (
+              <Volume2 className="h-3.5 w-3.5 text-pink-200" />
+            )}
+          </button>
+        </>
+      )}
+    </div>
+  );
+};
