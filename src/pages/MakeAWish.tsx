@@ -21,7 +21,7 @@ const PETALS: FallingPetal[] = Array.from({ length: 18 }, (_, i) => ({
 }));
 
 export const MakeAWish: React.FC = () => {
-  const { candleBlown, markCandleBlown, playBirthdayAudio, goToPage } =
+  const { candleBlown, markCandleBlown, playBirthdayAudio, audioError, goToPage } =
     useJourney();
   const [showPetalShower, setShowPetalShower] = useState(false);
 
@@ -167,6 +167,15 @@ export const MakeAWish: React.FC = () => {
             {PAGE_7_CONTENT.revealButtonLabel}
           </button>
         </div>
+
+        {audioError && (
+          <p
+            role="status"
+            className="mt-4 rounded-xl border border-amber-200/30 bg-black/30 px-4 py-2 text-xs text-amber-100/90"
+          >
+            {audioError}
+          </p>
+        )}
       </div>
     </section>
   );

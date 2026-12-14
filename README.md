@@ -25,11 +25,11 @@ Replace the 7 placeholder files in `public/assets/images/memories/`:
 
 If you use `.jpg`, `.jpeg`, or `.png` files (for example `photo-1.jpg`), update the `src` paths in `src/data/content.ts` (`PAGE_4_CONTENT.photos`).
 
-### 2. Birthday Song (`public/assets/audio/happy-birthday.mp3`)
-Place your birthday audio file at:
-- `public/assets/audio/happy-birthday.mp3`
+### 2. Birthday Song (`public/assets/audio/happy-birthday.wav`)
+A built-in music-box rendition of "Happy Birthday" is included at:
+- `public/assets/audio/happy-birthday.wav`
 
-Playback starts directly when she clicks **"Blow the Candle 🎂"** on Page 7, and a mute/unmute control is always available in the top bar. If no audio file is present, the celebration still works gracefully.
+To use your own custom song (e.g. `happy-birthday.mp3`), place it in `public/assets/audio/` and update `SITE_ASSETS.birthdayAudio` in `src/data/content.ts`. Playback starts directly when she clicks **"Blow the Candle 🎂"** on Page 7, and Play/Pause + Mute/Unmute controls are always available in the top bar.
 
 ### 3. Special Video (`public/assets/video/birthday-video.mp4`)
 Place your personal video file at:

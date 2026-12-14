@@ -24,7 +24,8 @@ beforeEach(() => {
       removeEventListener: vi.fn(),
       loop: false,
       muted: false,
-      preload: 'none',
+      paused: true,
+      preload: 'auto',
       currentTime: 0,
     }))
   );

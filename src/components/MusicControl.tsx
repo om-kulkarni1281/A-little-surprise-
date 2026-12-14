@@ -3,15 +3,24 @@ import { Music, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { useJourney } from '../context/JourneyContext';
 
 export const MusicControl: React.FC = () => {
-  const { isPlayingAudio, isMuted, audioMissing, toggleMute, togglePlayPause } =
-    useJourney();
+  const {
+    isPlayingAudio,
+    isMuted,
+    audioMissing,
+    audioError,
+    toggleMute,
+    togglePlayPause,
+  } = useJourney();
 
   return (
-    <div className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs text-pink-100">
+    <div
+      className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs text-pink-100"
+      title={audioError ?? undefined}
+    >
       <Music className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
       {audioMissing ? (
-        <span className="px-1 text-[11px] text-pink-200/80">
-          Song optional
+        <span className="px-1 text-[11px] text-amber-200/90">
+          Audio unavailable
         </span>
       ) : (
         <>

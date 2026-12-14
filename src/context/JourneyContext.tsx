@@ -68,6 +68,7 @@ interface JourneyContextValue extends PersistedState {
   isPlayingAudio: boolean;
   isMuted: boolean;
   audioMissing: boolean;
+  audioError: string | null;
   playBirthdayAudio: () => void;
   toggleMute: () => void;
   togglePlayPause: () => void;
@@ -80,6 +81,7 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [audioMissing, setAudioMissing] = useState(false);
+  const [audioError, setAudioError] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   // Persist journey state
@@ -115,18 +117,25 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({ child
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
-  // Initialize shared audio element
+  // Initialize single shared audio element (persists across page navigation)
   useEffect(() => {
     const audio = new Audio(SITE_ASSETS.birthdayAudio);
     audio.loop = true;
-    audio.preload = 'none';
+    audio.preload = 'auto';
 
     const handleEnded = () => setIsPlayingAudio(false);
     const handlePause = () => setIsPlayingAudio(false);
-    const handlePlay = () => setIsPlayingAudio(true);
+    const handlePlay = () => {
+      setIsPlayingAudio(true);
+      setAudioError(null);
+      setAudioMissing(false);
+    };
     const handleError = () => {
       setAudioMissing(true);
       setIsPlayingAudio(false);
+      setAudioError(
+        `Birthday audio could not be loaded (${SITE_ASSETS.birthdayAudio}).`
+      );
     };
 
     audio.addEventListener('ended', handleEnded);
@@ -247,11 +256,21 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const audio = audioRef.current;
     if (!audio || audioMissing) return;
     audio.muted = isMuted;
+    // Prevent duplicate/overlapping playback if already playing
+    if (!audio.paused) return;
+
     const playPromise = audio.play();
     if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {
-        // Gracefully handle missing file or browser block without crashing
-        setAudioMissing(true);
+      playPromise.catch((err: unknown) => {
+        const name = err instanceof Error ? err.name : '';
+        if (name === 'NotAllowedError') {
+          setAudioError('Tap Play in the top bar to start the birthday song.');
+        } else {
+          setAudioMissing(true);
+          setAudioError(
+            `Birthday audio could not be played (${SITE_ASSETS.birthdayAudio}).`
+          );
+        }
         setIsPlayingAudio(false);
       });
     }
@@ -274,8 +293,16 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({ child
       audio.pause();
     } else {
       audio.muted = isMuted;
-      audio.play().catch(() => {
-        setAudioMissing(true);
+      audio.play().catch((err: unknown) => {
+        const name = err instanceof Error ? err.name : '';
+        if (name === 'NotAllowedError') {
+          setAudioError('Browser blocked playback. Please tap Play again.');
+        } else {
+          setAudioMissing(true);
+          setAudioError(
+            `Birthday audio could not be played (${SITE_ASSETS.birthdayAudio}).`
+          );
+        }
       });
     }
   }, [audioMissing, isMuted, isPlayingAudio]);
@@ -296,6 +323,7 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({ child
         isPlayingAudio,
         isMuted,
         audioMissing,
+        audioError,
         playBirthdayAudio,
         toggleMute,
         togglePlayPause,
