@@ -15,16 +15,7 @@ export const RomanticLayout: React.FC<RomanticLayoutProps> = ({ children }) => {
   return (
     <div className="relative isolate flex min-h-dvh flex-col">
       {/* Shared Dreamy Background */}
-      <div
-        className="romantic-bg-layer"
-        style={{
-          backgroundImage: "url('/assets/images/birthday-background.jpg')",
-          backgroundSize: 'cover',
-          backgroundPosition: 'center center',
-          backgroundRepeat: 'no-repeat',
-        }}
-        aria-hidden="true"
-      />
+      <div className="romantic-bg-layer" aria-hidden="true" />
       <div className="romantic-bg-overlay" aria-hidden="true" />
       <FloatingParticles />
 

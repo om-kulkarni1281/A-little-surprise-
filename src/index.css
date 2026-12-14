@@ -46,6 +46,8 @@ body {
 .romantic-bg-layer {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: 0;
   background-image: url('/assets/images/birthday-background.jpg');
   background-size: cover;
@@ -54,9 +56,10 @@ body {
   pointer-events: none;
 }
 
-@media (min-width: 768px) and (hover: hover) {
+/* Portrait mobile: keep sunset horizon, fairy lights, and rose-petal foreground balanced */
+@media (max-width: 767px) and (orientation: portrait) {
   .romantic-bg-layer {
-    background-attachment: fixed;
+    background-position: center 58%;
   }
 }
 
