@@ -25,12 +25,11 @@ Replace the 7 placeholder files in `public/assets/images/memories/`:
 
 If you use `.jpg`, `.jpeg`, or `.png` files (for example `photo-1.jpg`), update the `src` paths in `src/data/content.ts` (`PAGE_4_CONTENT.photos`).
 
-### 2. Romantic Background & Birthday Songs (`public/assets/audio/`)
-Built-in instrumental tracks are included at:
-- `public/assets/audio/romantic-instrumental.wav` (soft piano, acoustic guitar & ambient pad across Pages 1–6)
-- `public/assets/audio/happy-birthday.wav` (plays when blowing the candle on Page 7)
+### 2. Birthday Song (`public/assets/audio/happy-birthday.wav`)
+A built-in music-box rendition of "Happy Birthday" is included at:
+- `public/assets/audio/happy-birthday.wav` (plays only on Page 7 after clicking **"Blow the Candle 🎂"** and stops when leaving Page 7)
 
-To use your own custom songs (e.g. `.mp3` files), place them in `public/assets/audio/` and update `SITE_ASSETS.romanticAudio` / `SITE_ASSETS.birthdayAudio` in `src/data/content.ts`. Play/Pause and Mute/Unmute controls are always available in the top-right corner.
+To use your own custom song (e.g. `happy-birthday.mp3`), place it in `public/assets/audio/` and update `SITE_ASSETS.birthdayAudio` in `src/data/content.ts`. Play/Pause and Mute/Unmute controls are available on Page 7.
 
 ### 3. Special Video (`public/assets/video/birthday-video.mp4`)
 Place your personal video file at:

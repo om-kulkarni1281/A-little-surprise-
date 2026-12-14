@@ -148,23 +148,27 @@ describe('Birthday Surprise 8-Page Journey', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Continue →/i }));
 
-    // PAGE 7: Make a Wish
+    // PAGE 7: Make a Wish (no music before clicking Blow the Candle)
     await waitFor(() => {
       expect(screen.getByText(/Make a Wish\.\.\./i)).toBeInTheDocument();
     });
+    expect(playMock).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: /Mute birthday song/i })).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole('button', { name: /Blow the Candle/i }));
     await waitFor(() => {
       expect(screen.getByText(/May all your wishes come true!/i)).toBeInTheDocument();
     });
-    expect(playMock).toHaveBeenCalledTimes(2);
+    expect(playMock).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '4');
 
     fireEvent.click(screen.getByRole('button', { name: /Reveal Your Surprise →/i }));
 
-    // PAGE 8: Final Birthday Surprise
+    // PAGE 8: Final Birthday Surprise (music stopped upon leaving Page 7)
     await waitFor(() => {
       expect(screen.getByText(/Your Birthday Surprise/i)).toBeInTheDocument();
     });
+    expect(pauseMock).toHaveBeenCalled();
 
     vi.useFakeTimers();
     fireEvent.click(screen.getByRole('button', { name: /OPEN YOUR SURPRISE ❤️/i }));
@@ -194,46 +198,4 @@ describe('Birthday Surprise 8-Page Journey', () => {
       expect(screen.getByText(/Happy Birthday, once again!/i)).toBeInTheDocument();
     });
   }, 15000);
-
-  it('shows non-intrusive autoplay fallback when browser blocks autoplay and starts music on click', async () => {
-    const notAllowedErr = new Error('Autoplay blocked');
-    notAllowedErr.name = 'NotAllowedError';
-    const blockedPlayMock = vi
-      .fn()
-      .mockRejectedValueOnce(notAllowedErr)
-      .mockResolvedValue(undefined);
-
-    vi.stubGlobal(
-      'Audio',
-      vi.fn().mockImplementation(() => ({
-        play: blockedPlayMock,
-        pause: pauseMock,
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        loop: false,
-        muted: false,
-        paused: true,
-        volume: 0.7,
-        preload: 'auto',
-        currentTime: 0,
-      }))
-    );
-
-    render(<App />);
-
-    await waitFor(() => {
-      expect(
-        screen.getByText(/A little music to make your day special\?/i)
-      ).toBeInTheDocument();
-    });
-
-    fireEvent.click(screen.getByRole('button', { name: /Play Our Song ❤️/i }));
-
-    await waitFor(() => {
-      expect(
-        screen.queryByText(/A little music to make your day special\?/i)
-      ).not.toBeInTheDocument();
-    });
-    expect(blockedPlayMock).toHaveBeenCalledTimes(2);
-  });
 });

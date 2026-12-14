@@ -1,10 +1,8 @@
 import React from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useJourney } from '../context/JourneyContext';
-import { AutoplayPrompt } from './AutoplayPrompt';
 import { FloatingParticles } from './FloatingParticles';
 import { HeartProgress } from './HeartProgress';
-import { MusicControl } from './MusicControl';
 
 interface RomanticLayoutProps {
   children: React.ReactNode;
@@ -28,7 +26,7 @@ export const RomanticLayout: React.FC<RomanticLayoutProps> = ({ children }) => {
               type="button"
               onClick={goBack}
               aria-label="Go to previous page"
-              className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-pink-100 transition hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-pink-300"
+              className="glass-pill inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-pink-100 transition hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-pink-300"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Back</span>
@@ -38,17 +36,13 @@ export const RomanticLayout: React.FC<RomanticLayoutProps> = ({ children }) => {
 
         <HeartProgress />
 
-        <div className="flex min-w-[76px] items-center justify-end">
-          <MusicControl />
-        </div>
+        <div className="min-w-[76px]" aria-hidden="true" />
       </header>
 
       {/* Main Page Content */}
       <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-6 sm:px-6 sm:py-8">
         {children}
       </main>
-
-      <AutoplayPrompt />
     </div>
   );
 };

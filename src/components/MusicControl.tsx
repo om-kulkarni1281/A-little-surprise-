@@ -1,17 +1,24 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Music, Pause, Play, Volume2, VolumeX } from 'lucide-react';
-import { useJourney } from '../context/JourneyContext';
 
-export const MusicControl: React.FC = () => {
-  const {
-    isPlayingAudio,
-    isMuted,
-    audioMissing,
-    audioError,
-    toggleMute,
-    togglePlayPause,
-  } = useJourney();
+interface MusicControlProps {
+  isPlaying: boolean;
+  isMuted: boolean;
+  audioMissing: boolean;
+  audioError: string | null;
+  onTogglePlayPause: () => void;
+  onToggleMute: () => void;
+}
+
+export const MusicControl: React.FC<MusicControlProps> = ({
+  isPlaying,
+  isMuted,
+  audioMissing,
+  audioError,
+  onTogglePlayPause,
+  onToggleMute,
+}) => {
   const prefersReducedMotion = useReducedMotion();
 
   return (
@@ -21,8 +28,7 @@ export const MusicControl: React.FC = () => {
     >
       <Music className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
 
-      {/* Animated Equalizer Indicator when Playing */}
-      {isPlayingAudio && !isMuted && !audioMissing && (
+      {isPlaying && !isMuted && !audioMissing && (
         <div
           className="flex h-3.5 items-end gap-[2px] px-0.5"
           aria-hidden="true"
@@ -55,11 +61,11 @@ export const MusicControl: React.FC = () => {
         <>
           <button
             type="button"
-            onClick={togglePlayPause}
-            aria-label={isPlayingAudio ? 'Pause music' : 'Play music'}
+            onClick={onTogglePlayPause}
+            aria-label={isPlaying ? 'Pause birthday song' : 'Play birthday song'}
             className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full transition hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-pink-300"
           >
-            {isPlayingAudio ? (
+            {isPlaying ? (
               <Pause className="h-3.5 w-3.5" />
             ) : (
               <Play className="h-3.5 w-3.5 translate-x-[1px]" />
@@ -67,8 +73,8 @@ export const MusicControl: React.FC = () => {
           </button>
           <button
             type="button"
-            onClick={toggleMute}
-            aria-label={isMuted ? 'Unmute music' : 'Mute music'}
+            onClick={onToggleMute}
+            aria-label={isMuted ? 'Unmute birthday song' : 'Mute birthday song'}
             className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full transition hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-pink-300"
           >
             {isMuted ? (

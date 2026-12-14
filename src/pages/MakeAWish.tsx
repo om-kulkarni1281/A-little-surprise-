@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { AnimatePresence, motion } from 'framer-motion';
+import { MusicControl } from '../components/MusicControl';
 import { useJourney } from '../context/JourneyContext';
-import { PAGE_7_CONTENT } from '../data/content';
+import { PAGE_7_CONTENT, SITE_ASSETS } from '../data/content';
 
 interface FallingPetal {
   id: number;
@@ -21,14 +22,109 @@ const PETALS: FallingPetal[] = Array.from({ length: 18 }, (_, i) => ({
 }));
 
 export const MakeAWish: React.FC = () => {
-  const { candleBlown, markCandleBlown, playBirthdayAudio, audioError, goToPage } =
-    useJourney();
+  const { candleBlown, markCandleBlown, goToPage } = useJourney();
   const [showPetalShower, setShowPetalShower] = useState(false);
+
+  // Page 7-only audio state — never autoplays on mount and stops immediately on unmount
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
+  const [audioMissing, setAudioMissing] = useState(false);
+  const [audioError, setAudioError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const audio = new Audio(SITE_ASSETS.birthdayAudio);
+    audio.loop = true;
+    audio.preload = 'auto';
+    audio.volume = 0.7;
+
+    const handlePlay = () => {
+      setIsPlayingAudio(true);
+      setAudioError(null);
+      setAudioMissing(false);
+    };
+    const handlePause = () => setIsPlayingAudio(false);
+    const handleEnded = () => setIsPlayingAudio(false);
+    const handleError = () => {
+      setAudioMissing(true);
+      setIsPlayingAudio(false);
+      setAudioError(
+        `Birthday audio could not be loaded (${SITE_ASSETS.birthdayAudio}).`
+      );
+    };
+
+    audio.addEventListener('play', handlePlay);
+    audio.addEventListener('pause', handlePause);
+    audio.addEventListener('ended', handleEnded);
+    audio.addEventListener('error', handleError);
+    audioRef.current = audio;
+
+    return () => {
+      // Immediately stop and clean up audio when leaving Page 7
+      audio.pause();
+      audio.currentTime = 0;
+      audio.removeEventListener('play', handlePlay);
+      audio.removeEventListener('pause', handlePause);
+      audio.removeEventListener('ended', handleEnded);
+      audio.removeEventListener('error', handleError);
+      audioRef.current = null;
+    };
+  }, []);
+
+  const startBirthdayAudio = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio || audioMissing) return;
+    audio.muted = isMuted;
+    // Prevent duplicate/overlapping playback
+    if (!audio.paused) return;
+
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch((err: unknown) => {
+        const name = err instanceof Error ? err.name : '';
+        if (name === 'NotAllowedError') {
+          setAudioError('Tap Play below to start the birthday song.');
+        } else {
+          setAudioMissing(true);
+          setAudioError(
+            `Birthday audio could not be played (${SITE_ASSETS.birthdayAudio}).`
+          );
+        }
+        setIsPlayingAudio(false);
+      });
+    }
+  }, [audioMissing, isMuted]);
+
+  const togglePlayPause = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio || audioMissing) return;
+    if (!audio.paused) {
+      audio.pause();
+    } else {
+      audio.muted = isMuted;
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          setAudioError('Could not play the birthday song.');
+        });
+      }
+    }
+  }, [audioMissing, isMuted]);
+
+  const toggleMute = useCallback(() => {
+    setIsMuted((prev) => {
+      const next = !prev;
+      if (audioRef.current) {
+        audioRef.current.muted = next;
+      }
+      return next;
+    });
+  }, []);
 
   const handleBlowCandle = () => {
     markCandleBlown();
     setShowPetalShower(true);
-    playBirthdayAudio();
+    startBirthdayAudio();
 
     try {
       confetti({
@@ -94,6 +190,18 @@ export const MakeAWish: React.FC = () => {
 
       {/* Celebration Stage */}
       <div className="glass-card relative flex w-full flex-col items-center rounded-3xl px-6 py-8 sm:px-10">
+        {/* Page 7 Audio Controls */}
+        <div className="mb-3 flex w-full justify-end">
+          <MusicControl
+            isPlaying={isPlayingAudio}
+            isMuted={isMuted}
+            audioMissing={audioMissing}
+            audioError={audioError}
+            onTogglePlayPause={togglePlayPause}
+            onToggleMute={toggleMute}
+          />
+        </div>
+
         {/* Decorative Surroundings + Cake */}
         <div className="relative flex w-full items-end justify-center gap-3 sm:gap-6">
           <span className="mb-2 text-3xl sm:text-4xl" aria-hidden="true">
@@ -102,7 +210,6 @@ export const MakeAWish: React.FC = () => {
 
           {/* Layered Birthday Cake with 1 Lit Candle */}
           <div className="relative flex flex-col items-center pt-10">
-            {/* Candle */}
             <div className="relative flex flex-col items-center">
               {!candleBlown ? (
                 <div
@@ -119,15 +226,12 @@ export const MakeAWish: React.FC = () => {
               <div className="h-10 w-3 rounded-t-sm bg-gradient-to-b from-pink-200 to-rose-400 shadow-sm" />
             </div>
 
-            {/* Top Cake Tier */}
             <div className="h-10 w-28 rounded-t-2xl border-b-4 border-pink-200/70 bg-gradient-to-r from-rose-400 via-pink-400 to-rose-400 shadow-md sm:w-32" />
-            {/* Bottom Cake Tier */}
             <div className="flex h-14 w-40 items-center justify-center rounded-t-xl rounded-b-lg border-b-4 border-amber-200/70 bg-gradient-to-r from-purple-700 via-pink-600 to-purple-700 shadow-xl sm:w-48">
               <span className="text-xs font-bold tracking-widest text-amber-200 uppercase">
                 Happy Birthday
               </span>
             </div>
-            {/* Cake Plate */}
             <div className="h-3 w-48 rounded-full bg-pink-100/80 shadow-md sm:w-56" />
           </div>
 
