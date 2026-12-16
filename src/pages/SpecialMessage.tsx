@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { RotateCcw, Sparkles, X, ZoomIn } from 'lucide-react';
 import { Tilt3DCard } from '../components/Tilt3DCard';
 import { useJourney } from '../context/JourneyContext';
-import { PAGE_6_CONTENT, SITE_ASSETS } from '../data/content';
+import { PAGE_4_CONTENT, PAGE_6_CONTENT, SITE_ASSETS } from '../data/content';
 
 type EnvelopeStage = 'sealed' | 'unsealing' | 'opening' | 'opened';
 
@@ -23,6 +23,7 @@ export const SpecialMessage: React.FC = () => {
   );
   const [isZoomed, setIsZoomed] = useState(false);
   const timersRef = useRef<number[]>([]);
+  const sidePhoto = PAGE_4_CONTENT.photos[0];
 
   const clearTimers = () => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -255,40 +256,61 @@ export const SpecialMessage: React.FC = () => {
             </button>
           </motion.div>
         ) : (
-          /* Uploaded Handwritten Letter Revealed Naturally on Desk */
+          /* Uploaded Handwritten Letter + Side Polaroid */
           <motion.div
             key="letter-stage"
             initial={
               prefersReducedMotion
                 ? { opacity: 1 }
-                : { opacity: 0, y: 26, scale: 0.94, rotate: -2 }
+                : { opacity: 0, y: 26, scale: 0.94 }
             }
-            animate={
-              prefersReducedMotion
-                ? { opacity: 1 }
-                : { opacity: 1, y: 0, scale: 1, rotate: -1 }
-            }
+            animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.6, ease: 'easeOut' }}
-            className="relative flex w-full max-w-xl flex-col items-center"
+            className="grid w-full grid-cols-1 items-center gap-8 md:grid-cols-12"
           >
-            <Tilt3DCard maxTilt={4} className="w-full">
-              <button
-                type="button"
-                onClick={() => setIsZoomed(true)}
-                aria-label="Zoom handwritten letter"
-                className="group relative w-full cursor-zoom-in overflow-hidden rounded-xl shadow-[0_24px_60px_rgba(10,2,18,0.68),0_0_28px_rgba(251,207,232,0.18)] transition hover:scale-[1.01] focus-visible:outline-2 focus-visible:outline-pink-300"
-              >
-                <img
-                  src={SITE_ASSETS.handwrittenLetter}
-                  alt="Handwritten birthday letter"
-                  className="block h-auto w-full object-contain"
-                />
-                <span className="glass-pill absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-pink-100 opacity-90 transition group-hover:opacity-100">
-                  <ZoomIn className="h-3.5 w-3.5 text-amber-200" />
-                  Tap to zoom
-                </span>
-              </button>
-            </Tilt3DCard>
+            <div className="mx-auto w-full max-w-xl md:col-span-8">
+              <Tilt3DCard maxTilt={4} className="w-full">
+                <button
+                  type="button"
+                  onClick={() => setIsZoomed(true)}
+                  aria-label="Zoom handwritten letter"
+                  className="group relative w-full cursor-zoom-in overflow-hidden rounded-xl shadow-[0_24px_60px_rgba(10,2,18,0.68),0_0_28px_rgba(251,207,232,0.18)] transition hover:scale-[1.01] focus-visible:outline-2 focus-visible:outline-pink-300"
+                >
+                  <img
+                    src={SITE_ASSETS.handwrittenLetter}
+                    alt="Handwritten birthday letter"
+                    className="block h-auto w-full object-contain"
+                  />
+                  <span className="glass-pill absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-pink-100 opacity-90 transition group-hover:opacity-100">
+                    <ZoomIn className="h-3.5 w-3.5 text-amber-200" />
+                    Tap to zoom
+                  </span>
+                </button>
+              </Tilt3DCard>
+            </div>
+
+            {/* Decorative Side Polaroid */}
+            <motion.div
+              initial={{ opacity: 0, rotate: 6 }}
+              animate={{ opacity: 1, rotate: 3 }}
+              transition={{ delay: 0.25 }}
+              className="mx-auto w-52 sm:w-60 md:col-span-4"
+            >
+              <Tilt3DCard maxTilt={6}>
+                <div className="polaroid-frame">
+                  <div className="aspect-[5/6] overflow-hidden rounded-sm bg-purple-950">
+                    <img
+                      src={sidePhoto.src}
+                      alt={sidePhoto.caption}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <p className="font-handwritten mt-2.5 text-center text-lg text-rose-950">
+                    Always you ❤️
+                  </p>
+                </div>
+              </Tilt3DCard>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
