@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { Tilt3DCard } from '../components/Tilt3DCard';
 import { useJourney } from '../context/JourneyContext';
 import { PAGE_4_CONTENT } from '../data/content';
 
@@ -63,31 +64,34 @@ export const OurMemories: React.FC = () => {
       {/* Responsive Polaroid Photo Wall (2-col on mobile, asymmetrical multi-col on desktop) */}
       <div className="grid w-full grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
         {photos.map((photo, index) => (
-          <motion.button
+          <Tilt3DCard
             key={photo.id}
-            type="button"
-            onClick={() => setSelectedIndex(index)}
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.06 }}
-            whileHover={{ scale: 1.04, rotate: 0, zIndex: 10 }}
-            style={{ rotate: `${photo.rotation}deg` }}
-            className={`polaroid-frame group relative cursor-pointer text-left transition-shadow hover:shadow-2xl focus-visible:outline-2 focus-visible:outline-pink-400 ${
-              index % 2 === 1 ? 'md:translate-y-3' : ''
-            }`}
+            maxTilt={7}
+            className={index % 2 === 1 ? 'md:translate-y-3' : ''}
           >
-            <div className="aspect-[5/6] w-full overflow-hidden rounded-sm bg-purple-950">
-              <img
-                src={photo.src}
-                alt={photo.caption}
-                loading="lazy"
-                className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-              />
-            </div>
-            <p className="font-handwritten mt-2.5 line-clamp-2 text-center text-base leading-snug text-rose-950 sm:text-lg">
-              {photo.caption}
-            </p>
-          </motion.button>
+            <motion.button
+              type="button"
+              onClick={() => setSelectedIndex(index)}
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.06 }}
+              whileHover={{ scale: 1.04, rotate: 0, zIndex: 10 }}
+              style={{ rotate: `${photo.rotation}deg` }}
+              className="polaroid-frame group relative w-full cursor-pointer text-left transition-shadow hover:shadow-2xl focus-visible:outline-2 focus-visible:outline-pink-400"
+            >
+              <div className="aspect-[5/6] w-full overflow-hidden rounded-sm bg-purple-950">
+                <img
+                  src={photo.src}
+                  alt={photo.caption}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                />
+              </div>
+              <p className="font-handwritten mt-2.5 line-clamp-2 text-center text-base leading-snug text-rose-950 sm:text-lg">
+                {photo.caption}
+              </p>
+            </motion.button>
+          </Tilt3DCard>
         ))}
       </div>
 

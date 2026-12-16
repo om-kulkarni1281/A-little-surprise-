@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { RotateCcw, Sparkles, X, ZoomIn } from 'lucide-react';
+import { Tilt3DCard } from '../components/Tilt3DCard';
 import { useJourney } from '../context/JourneyContext';
 import { PAGE_6_CONTENT, SITE_ASSETS } from '../data/content';
 
@@ -270,22 +271,24 @@ export const SpecialMessage: React.FC = () => {
             transition={{ duration: 0.6, ease: 'easeOut' }}
             className="relative flex w-full max-w-xl flex-col items-center"
           >
-            <button
-              type="button"
-              onClick={() => setIsZoomed(true)}
-              aria-label="Zoom handwritten letter"
-              className="group relative w-full cursor-zoom-in overflow-hidden rounded-xl shadow-[0_24px_60px_rgba(10,2,18,0.68),0_0_28px_rgba(251,207,232,0.18)] transition hover:scale-[1.01] focus-visible:outline-2 focus-visible:outline-pink-300"
-            >
-              <img
-                src={SITE_ASSETS.handwrittenLetter}
-                alt="Handwritten birthday letter"
-                className="block h-auto w-full object-contain"
-              />
-              <span className="glass-pill absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-pink-100 opacity-90 transition group-hover:opacity-100">
-                <ZoomIn className="h-3.5 w-3.5 text-amber-200" />
-                Tap to zoom
-              </span>
-            </button>
+            <Tilt3DCard maxTilt={4} className="w-full">
+              <button
+                type="button"
+                onClick={() => setIsZoomed(true)}
+                aria-label="Zoom handwritten letter"
+                className="group relative w-full cursor-zoom-in overflow-hidden rounded-xl shadow-[0_24px_60px_rgba(10,2,18,0.68),0_0_28px_rgba(251,207,232,0.18)] transition hover:scale-[1.01] focus-visible:outline-2 focus-visible:outline-pink-300"
+              >
+                <img
+                  src={SITE_ASSETS.handwrittenLetter}
+                  alt="Handwritten birthday letter"
+                  className="block h-auto w-full object-contain"
+                />
+                <span className="glass-pill absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-pink-100 opacity-90 transition group-hover:opacity-100">
+                  <ZoomIn className="h-3.5 w-3.5 text-amber-200" />
+                  Tap to zoom
+                </span>
+              </button>
+            </Tilt3DCard>
           </motion.div>
         )}
       </AnimatePresence>

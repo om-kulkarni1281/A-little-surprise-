@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Sparkles } from 'lucide-react';
 import { GiftBoxIllustration } from '../components/GiftBoxIllustration';
+import { Tilt3DCard } from '../components/Tilt3DCard';
 import { useJourney } from '../context/JourneyContext';
 import { PAGE_1_CONTENT } from '../data/content';
 
@@ -50,24 +51,26 @@ export const BirthdayWelcome: React.FC = () => {
         transition={{ duration: 0.75, delay: 0.15, ease: 'easeOut' }}
         className="md:col-span-5"
       >
-        <div className="glass-card relative flex flex-col items-center rounded-3xl p-6 text-center sm:p-8">
-          <motion.div
-            animate={{ y: [0, -8, 0] }}
-            transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-            className="mb-4"
-          >
-            <GiftBoxIllustration colorScheme="rose" size="md" showTag />
-          </motion.div>
+        <Tilt3DCard maxTilt={6}>
+          <div className="glass-card relative flex flex-col items-center rounded-3xl p-6 text-center sm:p-8">
+            <motion.div
+              animate={{ y: [0, -8, 0] }}
+              transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+              className="mb-4"
+            >
+              <GiftBoxIllustration colorScheme="rose" size="md" showTag />
+            </motion.div>
 
-          <p className="font-serif-romantic hidden text-xl leading-relaxed text-pink-50/95 md:block">
-            {PAGE_1_CONTENT.message}
-          </p>
+            <p className="font-serif-romantic hidden text-xl leading-relaxed text-pink-50/95 md:block">
+              {PAGE_1_CONTENT.message}
+            </p>
 
-          <div className="mt-3 flex items-center gap-2 text-xs font-medium tracking-wide text-amber-200/90">
-            <span>Made with all my love</span>
-            <span aria-hidden="true">💗</span>
+            <div className="mt-3 flex items-center gap-2 text-xs font-medium tracking-wide text-amber-200/90">
+              <span>Made with all my love</span>
+              <span aria-hidden="true">💗</span>
+            </div>
           </div>
-        </div>
+        </Tilt3DCard>
       </motion.div>
     </section>
   );

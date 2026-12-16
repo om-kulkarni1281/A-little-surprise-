@@ -8,6 +8,7 @@ import {
   RoseAccent,
 } from '../components/RomanticDecorations';
 import { GiftBoxIllustration } from '../components/GiftBoxIllustration';
+import { Tilt3DCard } from '../components/Tilt3DCard';
 import { useJourney } from '../context/JourneyContext';
 import { PAGE_7_CONTENT, SITE_ASSETS } from '../data/content';
 
@@ -219,7 +220,7 @@ export const MakeAWish: React.FC = () => {
           </div>
 
           {/* Photorealistic Birthday Cake with Interactive Candle Flame */}
-          <div className="relative flex flex-col items-center pt-7">
+          <Tilt3DCard maxTilt={5} className="relative flex flex-col items-center pt-7">
             <div className="relative inline-block w-48 sm:w-60">
               {!candleBlown ? (
                 <div
@@ -240,10 +241,14 @@ export const MakeAWish: React.FC = () => {
               <img
                 src={SITE_ASSETS.birthdayCake}
                 alt="Pink and white birthday cake with candle"
-                className="block h-auto w-full select-none object-contain drop-shadow-[0_18px_32px_rgba(10,2,18,0.55)]"
+                className="relative z-10 block h-auto w-full select-none object-contain drop-shadow-[0_18px_32px_rgba(10,2,18,0.55)]"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-2 left-1/2 h-5 w-4/5 -translate-x-1/2 rounded-full bg-amber-200/20 blur-md"
               />
             </div>
-          </div>
+          </Tilt3DCard>
 
           <div className="flex flex-col items-center">
             <RoseAccent className="h-9 w-9 sm:h-11 sm:w-11" />

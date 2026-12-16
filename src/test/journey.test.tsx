@@ -185,7 +185,9 @@ describe('Birthday Surprise 8-Page Journey', () => {
       expect(screen.getByText(/Your Birthday Surprise/i)).toBeInTheDocument();
     });
     expect(screen.queryByRole('progressbar', { name: /Love quiz progress/i })).not.toBeInTheDocument();
-    expect(pauseMock).toHaveBeenCalled();
+    await waitFor(() => {
+      expect(pauseMock).toHaveBeenCalled();
+    });
 
     vi.useFakeTimers();
     fireEvent.click(screen.getByRole('button', { name: /OPEN YOUR SURPRISE ❤️/i }));

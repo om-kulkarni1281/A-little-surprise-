@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { CheckCircle2 } from 'lucide-react';
 import { GiftBoxIllustration } from '../components/GiftBoxIllustration';
 import { Modal } from '../components/Modal';
+import { Tilt3DCard } from '../components/Tilt3DCard';
 import { useJourney } from '../context/JourneyContext';
 import { GiftItem, PAGE_3_CONTENT } from '../data/content';
 
@@ -50,47 +51,48 @@ export const ChooseGift: React.FC = () => {
           const isOpening = animatingGiftId === gift.id;
 
           return (
-            <motion.button
-              key={gift.id}
-              type="button"
-              onClick={() => handleGiftClick(gift)}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: idx * 0.1 }}
-              whileHover={{ y: -6 }}
-              whileTap={{ scale: 0.97 }}
-              aria-label={`Open gift: ${gift.label}`}
-              className="glass-card group relative flex cursor-pointer flex-col items-center rounded-3xl p-6 transition focus-visible:outline-2 focus-visible:outline-pink-300"
-            >
-              {isOpened && (
-                <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200">
-                  <CheckCircle2 className="h-3 w-3" />
-                  Opened
-                </span>
-              )}
-
-              <motion.div
-                animate={{ y: [0, -6, 0] }}
-                transition={{
-                  duration: 2.6 + idx * 0.35,
-                  repeat: Infinity,
-                  ease: 'easeInOut',
-                }}
+            <Tilt3DCard key={gift.id} maxTilt={7}>
+              <motion.button
+                type="button"
+                onClick={() => handleGiftClick(gift)}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: idx * 0.1 }}
+                whileHover={{ y: -6 }}
+                whileTap={{ scale: 0.97 }}
+                aria-label={`Open gift: ${gift.label}`}
+                className="glass-card group relative flex h-full w-full cursor-pointer flex-col items-center rounded-3xl p-6 transition focus-visible:outline-2 focus-visible:outline-pink-300"
               >
-                <GiftBoxIllustration
-                  colorScheme={gift.colorScheme}
-                  isOpen={isOpening || isOpened}
-                  size="sm"
-                />
-              </motion.div>
+                {isOpened && (
+                  <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200">
+                    <CheckCircle2 className="h-3 w-3" />
+                    Opened
+                  </span>
+                )}
 
-              <span className="mt-3 text-base font-semibold text-pink-100 group-hover:text-amber-200">
-                {gift.label} {gift.emoji}
-              </span>
-              <span className="mt-1 text-xs text-pink-200/75">
-                {isOpened ? 'Tap to read again' : 'Tap to unwrap'}
-              </span>
-            </motion.button>
+                <motion.div
+                  animate={{ y: [0, -6, 0] }}
+                  transition={{
+                    duration: 2.6 + idx * 0.35,
+                    repeat: Infinity,
+                    ease: 'easeInOut',
+                  }}
+                >
+                  <GiftBoxIllustration
+                    colorScheme={gift.colorScheme}
+                    isOpen={isOpening || isOpened}
+                    size="sm"
+                  />
+                </motion.div>
+
+                <span className="mt-3 text-base font-semibold text-pink-100 group-hover:text-amber-200">
+                  {gift.label} {gift.emoji}
+                </span>
+                <span className="mt-1 text-xs text-pink-200/75">
+                  {isOpened ? 'Tap to read again' : 'Tap to unwrap'}
+                </span>
+              </motion.button>
+            </Tilt3DCard>
           );
         })}
       </div>

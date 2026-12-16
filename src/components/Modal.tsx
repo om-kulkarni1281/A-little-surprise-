@@ -40,6 +40,7 @@ export const Modal: React.FC<ModalProps> = ({
       {isOpen && (
         <motion.div
           className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+          style={{ perspective: '1200px' }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -53,10 +54,10 @@ export const Modal: React.FC<ModalProps> = ({
             aria-hidden="true"
           />
           <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.92, y: 12 }}
-            transition={{ type: 'spring', stiffness: 320, damping: 26 }}
+            initial={{ opacity: 0, scale: 0.86, y: 24, rotateX: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0, rotateX: 0 }}
+            exit={{ opacity: 0, scale: 0.9, y: 16, rotateX: -8 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 24 }}
             className={`glass-card relative z-10 max-h-[90dvh] w-full overflow-y-auto rounded-3xl p-6 text-cream sm:p-7 ${maxWidthClass}`}
           >
             <button

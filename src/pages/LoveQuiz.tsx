@@ -97,10 +97,10 @@ export const LoveQuiz: React.FC = () => {
           <AnimatePresence mode="wait">
             <motion.div
               key={currentQuestion.id}
-              initial={{ opacity: 0, x: 24 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -24 }}
-              transition={{ duration: 0.3 }}
+              initial={{ opacity: 0, x: 28, rotateY: 8 }}
+              animate={{ opacity: 1, x: 0, rotateY: 0 }}
+              exit={{ opacity: 0, x: -28, rotateY: -8 }}
+              transition={{ duration: 0.34, ease: 'easeOut' }}
             >
               {/* Question Counter & Mini Dots */}
               <div className="mb-5 flex items-center justify-between">

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { RotateCcw } from 'lucide-react';
 import { GiftBoxIllustration } from '../components/GiftBoxIllustration';
 import { Modal } from '../components/Modal';
+import { Tilt3DCard } from '../components/Tilt3DCard';
 import {
   CuteTeddyIllustration,
   FairyLightsGarland,
@@ -47,8 +48,9 @@ export const FinalSurprise: React.FC = () => {
             </p>
           </div>
 
-          {/* Centralized Interactive Gift Stage */}
-          <div className="glass-card relative flex w-full max-w-2xl flex-col items-center overflow-hidden rounded-3xl px-6 pb-10 pt-3 sm:px-10">
+          {/* Centralized Interactive 3D Gift Stage */}
+          <Tilt3DCard maxTilt={5} className="w-full max-w-2xl">
+            <div className="glass-card relative flex w-full flex-col items-center overflow-hidden rounded-3xl px-6 pb-10 pt-3 sm:px-10">
             <FairyLightsGarland className="mb-2 h-8 w-full" />
 
             {/* Decorative Floating Polaroids around the Box */}
@@ -105,6 +107,7 @@ export const FinalSurprise: React.FC = () => {
               {PAGE_8_CONTENT.ctaLabel}
             </button>
           </div>
+        </Tilt3DCard>
         </>
       ) : (
         /* STEP 3 — Full-screen Emotional Final Birthday Wish */

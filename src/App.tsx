@@ -37,18 +37,20 @@ const PageRouter: React.FC = () => {
 
   return (
     <RomanticLayout>
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={currentPage}
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -12 }}
-          transition={{ duration: 0.35, ease: 'easeOut' }}
-          className="w-full"
-        >
-          {renderPage()}
-        </motion.div>
-      </AnimatePresence>
+      <div style={{ perspective: '1200px' }} className="w-full">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentPage}
+            initial={{ opacity: 0, y: 18, scale: 0.97, rotateX: 4 }}
+            animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
+            exit={{ opacity: 0, y: -14, scale: 0.98, rotateX: -3 }}
+            transition={{ duration: 0.38, ease: 'easeOut' }}
+            className="w-full"
+          >
+            {renderPage()}
+          </motion.div>
+        </AnimatePresence>
+      </div>
     </RomanticLayout>
   );
 };
