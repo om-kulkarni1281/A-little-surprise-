@@ -157,7 +157,9 @@ describe('Birthday Surprise 8-Page Journey', () => {
     vi.useRealTimers();
 
     await waitFor(() => {
-      expect(screen.getByText(/You are truly special to me\./i)).toBeInTheDocument();
+      const letterImg = screen.getByAltText(/Handwritten birthday letter/i);
+      expect(letterImg).toBeInTheDocument();
+      expect(letterImg).toHaveAttribute('src', '/assets/images/handwritten-letter.jpg');
     });
 
     fireEvent.click(screen.getByRole('button', { name: /Continue →/i }));

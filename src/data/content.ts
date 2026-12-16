@@ -35,6 +35,7 @@ export interface QuizQuestion {
 export const SITE_ASSETS = {
   background: '/assets/images/birthday-background.jpg',
   birthdayAudio: '/assets/audio/happy-birthday.wav',
+  handwrittenLetter: '/assets/images/handwritten-letter.jpg',
 };
 
 export const PAGE_1_CONTENT = {
@@ -214,14 +215,6 @@ export const PAGE_6_CONTENT = {
   subtitle: 'You have a little letter waiting for you...',
   readButtonLabel: 'Read My Letter ❤️',
   nextLabel: 'Continue →',
-  letterParagraphs: [
-    'Hey... ❤️',
-    'Just a little reminder that you mean a lot to me.',
-    'You bring so much happiness, peace, and positivity into my life.',
-    'Thank you for being you, for your care, your support, and for always being there.',
-    "I'm really lucky to have you.",
-    'You are truly special to me. ❤️',
-  ],
 };
 
 export const PAGE_7_CONTENT = {
