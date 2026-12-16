@@ -77,6 +77,7 @@ export const ChooseGift: React.FC = () => {
                     repeat: Infinity,
                     ease: 'easeInOut',
                   }}
+                  style={{ transform: 'translateZ(24px)' }}
                 >
                   <GiftBoxIllustration
                     colorScheme={gift.colorScheme}

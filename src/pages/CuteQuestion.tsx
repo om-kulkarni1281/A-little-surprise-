@@ -1,6 +1,7 @@
 import React, { useCallback, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Modal } from '../components/Modal';
+import { Tilt3DCard } from '../components/Tilt3DCard';
 import { useJourney } from '../context/JourneyContext';
 import { PAGE_2_CONTENT } from '../data/content';
 
@@ -56,22 +57,25 @@ export const CuteQuestion: React.FC = () => {
       aria-label="The Cute Question"
       className="mx-auto flex w-full max-w-xl flex-col items-center"
     >
-      <motion.div
-        initial={{ opacity: 0, scale: 0.94 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.5 }}
-        className="glass-card relative w-full rounded-3xl px-6 py-8 text-center sm:px-10 sm:py-10"
-      >
-        {/* Cute Teddy & Heart Decorative Illustration */}
+      <Tilt3DCard maxTilt={4} className="w-full">
         <motion.div
-          animate={{ y: [0, -6, 0] }}
-          transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
-          className="mb-3 flex items-center justify-center gap-2 text-4xl sm:text-5xl"
-          aria-hidden="true"
+          initial={{ opacity: 0, scale: 0.94, rotateX: 8 }}
+          animate={{ opacity: 1, scale: 1, rotateX: 0 }}
+          transition={{ duration: 0.55 }}
+          style={{ transformStyle: 'preserve-3d' }}
+          className="glass-card relative w-full rounded-3xl px-6 py-8 text-center sm:px-10 sm:py-10"
         >
-          <span>🧸</span>
-          <span className="text-3xl sm:text-4xl">💝</span>
-        </motion.div>
+          {/* Cute Teddy & Heart Decorative Illustration */}
+          <motion.div
+            animate={{ y: [0, -6, 0] }}
+            transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+            style={{ transform: 'translateZ(22px)' }}
+            className="mb-3 flex items-center justify-center gap-2 text-4xl sm:text-5xl"
+            aria-hidden="true"
+          >
+            <span>🧸</span>
+            <span className="text-3xl sm:text-4xl">💝</span>
+          </motion.div>
 
         <h1 className="font-handwritten glow-pink-text text-4xl font-bold text-cream sm:text-5xl">
           {PAGE_2_CONTENT.heading}
@@ -121,7 +125,8 @@ export const CuteQuestion: React.FC = () => {
             Nice try! That button is a little shy 🤭
           </p>
         )}
-      </motion.div>
+        </motion.div>
+      </Tilt3DCard>
 
       {/* Celebration Popup */}
       <Modal isOpen={showPopup} onClose={() => setShowPopup(false)}>

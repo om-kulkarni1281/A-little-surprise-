@@ -16,9 +16,10 @@ export const BirthdayWelcome: React.FC = () => {
     >
       {/* Left: Large Romantic Heading & CTA */}
       <motion.div
-        initial={{ opacity: 0, x: -24 }}
-        animate={{ opacity: 1, x: 0 }}
+        initial={{ opacity: 0, x: -24, rotateY: -6 }}
+        animate={{ opacity: 1, x: 0, rotateY: 0 }}
         transition={{ duration: 0.7, ease: 'easeOut' }}
+        style={{ transformStyle: 'preserve-3d' }}
         className="flex flex-col items-center text-center md:col-span-7 md:items-start md:text-left"
       >
         <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-pink-300/30 bg-pink-500/15 px-3.5 py-1 text-xs font-semibold tracking-wider text-pink-200 uppercase">
@@ -52,10 +53,14 @@ export const BirthdayWelcome: React.FC = () => {
         className="md:col-span-5"
       >
         <Tilt3DCard maxTilt={6}>
-          <div className="glass-card relative flex flex-col items-center rounded-3xl p-6 text-center sm:p-8">
+          <div
+            style={{ transformStyle: 'preserve-3d' }}
+            className="glass-card relative flex flex-col items-center rounded-3xl p-6 text-center sm:p-8"
+          >
             <motion.div
               animate={{ y: [0, -8, 0] }}
               transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+              style={{ transform: 'translateZ(26px)' }}
               className="mb-4"
             >
               <GiftBoxIllustration colorScheme="rose" size="md" showTag />

@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
 import { useJourney } from '../context/JourneyContext';
 import { FloatingParticles } from './FloatingParticles';
@@ -10,11 +11,35 @@ interface RomanticLayoutProps {
 
 export const RomanticLayout: React.FC<RomanticLayoutProps> = ({ children }) => {
   const { currentPage, goBack } = useJourney();
+  const prefersReducedMotion = useReducedMotion();
+  const [bgParallax, setBgParallax] = useState({ x: 0, y: 0 });
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (prefersReducedMotion) return;
+    const nx = e.clientX / window.innerWidth - 0.5;
+    const ny = e.clientY / window.innerHeight - 0.5;
+    setBgParallax({
+      x: Number((-nx * 12).toFixed(1)),
+      y: Number((-ny * 10).toFixed(1)),
+    });
+  };
 
   return (
-    <div className="relative isolate flex min-h-screen flex-col overflow-x-clip">
-      {/* Shared Dreamy Background */}
-      <div className="romantic-bg-layer" aria-hidden="true" />
+    <div
+      onMouseMove={handleMouseMove}
+      className="relative isolate flex min-h-screen flex-col overflow-x-clip"
+    >
+      {/* Shared Dreamy Background with subtle 3D depth parallax */}
+      <motion.div
+        animate={
+          prefersReducedMotion
+            ? undefined
+            : { x: bgParallax.x, y: bgParallax.y, scale: 1.025 }
+        }
+        transition={{ type: 'spring', stiffness: 120, damping: 24 }}
+        className="romantic-bg-layer"
+        aria-hidden="true"
+      />
       <div className="romantic-bg-overlay" aria-hidden="true" />
       <FloatingParticles />
 

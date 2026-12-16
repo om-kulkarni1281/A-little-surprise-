@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Tilt3DCard } from '../components/Tilt3DCard';
 import { useJourney } from '../context/JourneyContext';
 import { PAGE_5_CONTENT } from '../data/content';
 
@@ -67,7 +68,11 @@ export const LoveQuiz: React.FC = () => {
         </p>
       </div>
 
-      <div className="glass-card relative w-full overflow-hidden rounded-3xl p-6 sm:p-8">
+      <Tilt3DCard maxTilt={3.5} className="w-full">
+        <div
+          style={{ perspective: '1200px', transformStyle: 'preserve-3d' }}
+          className="glass-card relative w-full overflow-hidden rounded-3xl p-6 sm:p-8"
+        >
         {quizCompleted ? (
           <motion.div
             initial={{ opacity: 0, scale: 0.92 }}
@@ -191,7 +196,8 @@ export const LoveQuiz: React.FC = () => {
             </motion.div>
           </AnimatePresence>
         )}
-      </div>
+        </div>
+      </Tilt3DCard>
     </section>
   );
 };
