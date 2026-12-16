@@ -145,14 +145,16 @@ body {
     0 8px 18px rgba(236, 72, 153, 0.42);
 }
 
-/* Polaroid frames */
+/* Premium warm-cream Polaroid frames */
 .polaroid-frame {
-  background: linear-gradient(180deg, #fffdf9 0%, #fff4ef 100%);
+  background: linear-gradient(165deg, #fffdf8 0%, #fcf4ec 55%, #f7ece4 100%);
   padding: 10px 10px 18px 10px;
   border-radius: 6px;
+  border: 1px solid rgba(251, 207, 232, 0.5);
   box-shadow:
-    0 14px 32px rgba(10, 2, 18, 0.52),
-    0 0 18px rgba(251, 207, 232, 0.16);
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 18px 38px rgba(10, 2, 18, 0.56),
+    0 0 20px rgba(251, 207, 232, 0.16);
 }
 
 /* Candle flame flicker */
