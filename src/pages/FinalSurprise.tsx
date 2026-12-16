@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { RotateCcw } from 'lucide-react';
 import { GiftBoxIllustration } from '../components/GiftBoxIllustration';
 import { Modal } from '../components/Modal';
+import { PhotoLightbox } from '../components/PhotoLightbox';
 import { Tilt3DCard } from '../components/Tilt3DCard';
 import {
   CuteTeddyIllustration,
@@ -18,10 +19,7 @@ export const FinalSurprise: React.FC = () => {
   const { resetJourney, goToPage } = useJourney();
   const [boxOpened, setBoxOpened] = useState(false);
   const [revealStep, setRevealStep] = useState<RevealStep>(0);
-  const [activePhotoSrc, setActivePhotoSrc] = useState<{
-    src: string;
-    caption: string;
-  } | null>(null);
+  const [galleryIndex, setGalleryIndex] = useState<number | null>(null);
 
   const handleOpenSurprise = () => {
     setBoxOpened(true);
@@ -166,13 +164,11 @@ export const FinalSurprise: React.FC = () => {
         maxWidthClass="max-w-2xl"
       >
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {PAGE_8_CONTENT.galleryPhotos.map((photo) => (
+          {PAGE_8_CONTENT.galleryPhotos.map((photo, idx) => (
             <button
               key={photo.id}
               type="button"
-              onClick={() =>
-                setActivePhotoSrc({ src: photo.src, caption: photo.caption })
-              }
+              onClick={() => setGalleryIndex(idx)}
               className="polaroid-frame cursor-pointer text-left transition hover:scale-[1.03]"
             >
               <img
@@ -187,35 +183,25 @@ export const FinalSurprise: React.FC = () => {
           ))}
         </div>
 
-        <AnimatePresence>
-          {activePhotoSrc && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setActivePhotoSrc(null)}
-              className="mt-4 rounded-2xl border border-pink-200/30 bg-black/45 p-3 text-center"
-            >
-              <img
-                src={activePhotoSrc.src}
-                alt={activePhotoSrc.caption}
-                className="mx-auto max-h-60 rounded-lg object-contain"
-              />
-              <p className="mt-2 text-sm text-pink-100">{activePhotoSrc.caption}</p>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
         <div className="mt-6 flex justify-end">
           <button
             type="button"
-            onClick={() => setRevealStep(3)}
+            onClick={() => {
+              setGalleryIndex(null);
+              setRevealStep(3);
+            }}
             className="cta-glow-btn cursor-pointer rounded-full px-7 py-2.5 text-sm font-bold text-white"
           >
             Final Wish →
           </button>
         </div>
       </Modal>
+
+      <PhotoLightbox
+        photos={PAGE_8_CONTENT.galleryPhotos}
+        selectedIndex={galleryIndex}
+        onSelectIndex={setGalleryIndex}
+      />
     </section>
   );
 };

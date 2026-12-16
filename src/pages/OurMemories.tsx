@@ -1,7 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import React, { useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { PhotoLightbox } from '../components/PhotoLightbox';
 import { Tilt3DCard } from '../components/Tilt3DCard';
 import { useJourney } from '../context/JourneyContext';
 import { MemoryPhoto, PAGE_4_CONTENT } from '../data/content';
@@ -11,42 +10,6 @@ export const OurMemories: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const photos = PAGE_4_CONTENT.photos;
-
-  const selectedPhoto = selectedIndex !== null ? photos[selectedIndex] : null;
-
-  const showPrev = () => {
-    if (selectedIndex === null) return;
-    setSelectedIndex((selectedIndex - 1 + photos.length) % photos.length);
-  };
-
-  const showNext = () => {
-    if (selectedIndex === null) return;
-    setSelectedIndex((selectedIndex + 1) % photos.length);
-  };
-
-  useEffect(() => {
-    if (selectedIndex === null) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedIndex(null);
-      if (e.key === 'ArrowLeft') {
-        setSelectedIndex((idx) =>
-          idx === null ? null : (idx - 1 + photos.length) % photos.length
-        );
-      }
-      if (e.key === 'ArrowRight') {
-        setSelectedIndex((idx) => (idx === null ? null : (idx + 1) % photos.length));
-      }
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [selectedIndex, photos.length]);
 
   const renderPolaroid = (
     photo: MemoryPhoto,
@@ -126,7 +89,6 @@ export const OurMemories: React.FC = () => {
       {/* Desktop Asymmetric Scrapbook Constellation (1 Featured Center + 6 Surrounding) */}
       <div className="hidden w-full flex-col items-center gap-8 lg:flex">
         <div className="grid w-full grid-cols-12 items-center gap-6">
-          {/* Left Pair */}
           <div className="col-span-3 flex flex-col items-center gap-8 pt-4">
             {renderPolaroid(photos[1], 1, { className: 'w-full max-w-[205px]' })}
             {renderPolaroid(photos[2], 2, {
@@ -134,7 +96,6 @@ export const OurMemories: React.FC = () => {
             })}
           </div>
 
-          {/* Featured Central Photograph */}
           <div className="col-span-6 flex justify-center">
             {renderPolaroid(photos[0], 0, {
               featured: true,
@@ -142,7 +103,6 @@ export const OurMemories: React.FC = () => {
             })}
           </div>
 
-          {/* Right Pair */}
           <div className="col-span-3 flex flex-col items-center gap-8 pb-4">
             {renderPolaroid(photos[3], 3, {
               className: 'w-full max-w-[205px] translate-x-2',
@@ -151,7 +111,6 @@ export const OurMemories: React.FC = () => {
           </div>
         </div>
 
-        {/* Bottom Balanced Pair */}
         <div className="flex w-full items-center justify-center gap-12">
           {renderPolaroid(photos[5], 5, {
             className: 'w-[210px] -translate-y-1',
@@ -162,7 +121,7 @@ export const OurMemories: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile & Tablet Scrapbook Layout (Featured Top + 2-Column Staggered Grid) */}
+      {/* Mobile & Tablet Scrapbook Layout */}
       <div className="flex w-full flex-col items-center gap-6 lg:hidden">
         {renderPolaroid(photos[0], 0, {
           featured: true,
@@ -189,83 +148,12 @@ export const OurMemories: React.FC = () => {
         </button>
       </div>
 
-      {/* 3D Animated Photo Lightbox Modal (portaled to body so it sits above header) */}
-      {createPortal(
-        <AnimatePresence>
-          {selectedPhoto && (
-            <motion.div
-              key="memories-lightbox"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.22 }}
-              style={{ perspective: '1200px' }}
-              className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
-              role="dialog"
-              aria-modal="true"
-              aria-label={selectedPhoto.caption}
-              onClick={() => setSelectedIndex(null)}
-            >
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setSelectedIndex(null);
-                }}
-                aria-label="Close photo lightbox"
-                className="fixed right-4 top-4 z-[110] flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-md transition hover:bg-white/30 focus-visible:outline-2 focus-visible:outline-pink-300"
-              >
-                <X className="h-5 w-5" />
-              </button>
-
-              <motion.div
-                initial={{ opacity: 0, scale: 0.86, y: 24, rotateX: 10 }}
-                animate={{ opacity: 1, scale: 1, y: 0, rotateX: 0 }}
-                exit={{ opacity: 0, scale: 0.9, y: 16, rotateX: -8 }}
-                transition={{ type: 'spring', stiffness: 300, damping: 24 }}
-                className="relative flex max-h-[92dvh] w-full max-w-lg flex-col items-center"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <div className="polaroid-frame w-full max-w-sm sm:max-w-md">
-                  <div className="aspect-[5/6] w-full overflow-hidden rounded-sm bg-purple-950">
-                    <img
-                      src={selectedPhoto.src}
-                      alt={selectedPhoto.caption}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                  <p className="font-handwritten mt-3 text-center text-xl text-rose-950 sm:text-2xl">
-                    {selectedPhoto.caption}
-                  </p>
-                </div>
-
-                <div className="mt-4 flex items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={showPrev}
-                    aria-label="Previous memory"
-                    className="glass-pill flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-white transition hover:bg-white/20"
-                  >
-                    <ChevronLeft className="h-5 w-5" />
-                  </button>
-                  <span className="text-xs font-medium text-pink-100">
-                    {(selectedIndex ?? 0) + 1} / {photos.length}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={showNext}
-                    aria-label="Next memory"
-                    className="glass-pill flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-white transition hover:bg-white/20"
-                  >
-                    <ChevronRight className="h-5 w-5" />
-                  </button>
-                </div>
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>,
-        document.body
-      )}
+      {/* Full-Screen 3D Lightbox Modal */}
+      <PhotoLightbox
+        photos={photos}
+        selectedIndex={selectedIndex}
+        onSelectIndex={setSelectedIndex}
+      />
     </section>
   );
 };
