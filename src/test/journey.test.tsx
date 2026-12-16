@@ -247,4 +247,86 @@ describe('Birthday Surprise 8-Page Journey', () => {
     });
     expect(window.location.hash).toBe('#/welcome');
   });
+
+  it('opens all 3 gifts on Page 3, zooms letter on Page 6, and does not autoplay when returning to Page 7', async () => {
+    window.location.hash = '#/choose-your-gift';
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByText(/Pick a Gift for You/i)).toBeInTheDocument();
+    });
+
+    const giftExpectations = [
+      { btn: /Open gift: Sweet Promise/i, title: /A Little Promise for You/i },
+      { btn: /Open gift: Warm Hug/i, title: /Unlimited Warm Hugs/i },
+      { btn: /Open gift: Date Night/i, title: /A Special Birthday Date/i },
+    ];
+
+    for (const g of giftExpectations) {
+      vi.useFakeTimers();
+      fireEvent.click(screen.getByRole('button', { name: g.btn }));
+      act(() => {
+        vi.advanceTimersByTime(600);
+      });
+      vi.useRealTimers();
+
+      await waitFor(() => {
+        expect(screen.getByText(g.title)).toBeInTheDocument();
+      });
+      fireEvent.click(screen.getByRole('button', { name: /Pick Another Gift/i }));
+      await waitFor(() => {
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      });
+    }
+
+    // Navigate directly to Page 6 and verify side Polaroid + letter zoom
+    act(() => {
+      window.location.hash = '#/special-message';
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Open love letter envelope/i })).toBeInTheDocument();
+    });
+
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole('button', { name: /Open love letter envelope/i }));
+    act(() => {
+      vi.advanceTimersByTime(1400);
+    });
+    vi.useRealTimers();
+
+    await waitFor(() => {
+      expect(screen.getByText(/Always you ❤️/i)).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Zoom handwritten letter/i }));
+    await waitFor(() => {
+      expect(screen.getByRole('dialog', { name: /Zoomed handwritten letter/i })).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Close letter zoom/i }));
+
+    // Navigate to Page 7, then Page 8, then Back to Page 7 -> must NOT autoplay
+    act(() => {
+      window.location.hash = '#/make-a-wish';
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    await waitFor(() => {
+      expect(screen.getByText(/Make a Wish\.\.\./i)).toBeInTheDocument();
+    });
+    const audioEl1 = document.querySelector('audio') as HTMLAudioElement;
+    const playSpy1 = vi.spyOn(audioEl1, 'play').mockResolvedValue(undefined);
+    expect(playSpy1).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: /Reveal Your Surprise →/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/Your Birthday Surprise/i)).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Go to previous page/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/Make a Wish\.\.\./i)).toBeInTheDocument();
+    });
+    const audioEl2 = document.querySelector('audio') as HTMLAudioElement;
+    const playSpy2 = vi.spyOn(audioEl2, 'play').mockResolvedValue(undefined);
+    expect(playSpy2).not.toHaveBeenCalled();
+  });
 });
