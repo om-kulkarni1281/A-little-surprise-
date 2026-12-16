@@ -169,14 +169,18 @@ describe('Birthday Surprise 8-Page Journey', () => {
       expect(screen.getByText(/Make a Wish\.\.\./i)).toBeInTheDocument();
     });
     expect(screen.queryByRole('progressbar', { name: /Love quiz progress/i })).not.toBeInTheDocument();
-    expect(playMock).not.toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: /Mute birthday song/i })).not.toBeInTheDocument();
+
+    const audioEl = document.querySelector('audio') as HTMLAudioElement | null;
+    expect(audioEl).toBeInTheDocument();
+    const elPlaySpy = vi.spyOn(audioEl!, 'play').mockResolvedValue(undefined);
+    const elPauseSpy = vi.spyOn(audioEl!, 'pause').mockImplementation(() => {});
 
     fireEvent.click(screen.getByRole('button', { name: /Blow the Candle/i }));
     await waitFor(() => {
       expect(screen.getByText(/May all your wishes come true!/i)).toBeInTheDocument();
     });
-    expect(playMock).toHaveBeenCalledTimes(1);
+    expect(elPlaySpy).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole('button', { name: /Reveal Your Surprise →/i }));
 
@@ -186,7 +190,7 @@ describe('Birthday Surprise 8-Page Journey', () => {
     });
     expect(screen.queryByRole('progressbar', { name: /Love quiz progress/i })).not.toBeInTheDocument();
     await waitFor(() => {
-      expect(pauseMock).toHaveBeenCalled();
+      expect(elPauseSpy).toHaveBeenCalled();
     });
 
     vi.useFakeTimers();

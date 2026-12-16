@@ -33,50 +33,87 @@ export const MakeAWish: React.FC = () => {
 
   // Page 7-only audio state — plays automatically on Blow the Candle and stops on unmount
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const webAudioCtxRef = useRef<AudioContext | null>(null);
   const [audioError, setAudioError] = useState<string | null>(null);
 
   useEffect(() => {
-    const audio = new Audio(SITE_ASSETS.birthdayAudio);
-    audio.loop = true;
-    audio.preload = 'auto';
-    audio.volume = 0.7;
-
-    const handlePlay = () => setAudioError(null);
-    const handleError = () => {
-      setAudioError(
-        `Birthday audio could not be loaded (${SITE_ASSETS.birthdayAudio}).`
-      );
-    };
-
-    audio.addEventListener('play', handlePlay);
-    audio.addEventListener('error', handleError);
-    audioRef.current = audio;
-
+    const el = audioRef.current;
     return () => {
       // Immediately stop and clean up audio when leaving Page 7
-      audio.pause();
-      audio.currentTime = 0;
-      audio.removeEventListener('play', handlePlay);
-      audio.removeEventListener('error', handleError);
-      audioRef.current = null;
+      if (el) {
+        el.pause();
+        el.currentTime = 0;
+      }
+      if (webAudioCtxRef.current) {
+        webAudioCtxRef.current.close().catch(() => {});
+        webAudioCtxRef.current = null;
+      }
     };
+  }, []);
+
+  const playWebAudioFallback = useCallback(() => {
+    try {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext })
+          .webkitAudioContext;
+      if (!AudioCtx) return false;
+
+      if (webAudioCtxRef.current) {
+        webAudioCtxRef.current.close().catch(() => {});
+      }
+      const ctx = new AudioCtx();
+      webAudioCtxRef.current = ctx;
+
+      const beat = 0.45;
+      const notes: [number, number][] = [
+        [261.63, 0.75], [261.63, 0.25], [293.66, 1.0], [261.63, 1.0], [349.23, 1.0], [329.63, 2.0],
+        [261.63, 0.75], [261.63, 0.25], [293.66, 1.0], [261.63, 1.0], [392.0, 1.0], [349.23, 2.0],
+        [261.63, 0.75], [261.63, 0.25], [523.25, 1.0], [440.0, 1.0], [349.23, 1.0], [329.63, 1.0], [293.66, 2.0],
+        [466.16, 0.75], [466.16, 0.25], [440.0, 1.0], [349.23, 1.0], [392.0, 1.0], [349.23, 2.2],
+      ];
+
+      let time = ctx.currentTime + 0.05;
+      for (const [freq, beats] of notes) {
+        const dur = beats * beat;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, time);
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.exponentialRampToValueAtTime(0.18, time + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + dur * 0.92);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(time);
+        osc.stop(time + dur);
+        time += dur;
+      }
+      return true;
+    } catch {
+      return false;
+    }
   }, []);
 
   const startBirthdayAudio = useCallback(() => {
+    setAudioError(null);
     const audio = audioRef.current;
-    if (!audio) return;
-    // Prevent duplicate/overlapping playback
-    if (!audio.paused) return;
-
-    const playPromise = audio.play();
-    if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {
-        setAudioError(
-          `Birthday audio could not be played (${SITE_ASSETS.birthdayAudio}).`
-        );
-      });
+    if (audio) {
+      if (!audio.paused) return;
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          if (!playWebAudioFallback()) {
+            setAudioError('Could not play birthday audio on this device.');
+          }
+        });
+      }
+      return;
     }
-  }, []);
+    if (!playWebAudioFallback()) {
+      setAudioError('Could not play birthday audio on this device.');
+    }
+  }, [playWebAudioFallback]);
 
   const handleBlowCandle = () => {
     markCandleBlown();
@@ -234,6 +271,15 @@ export const MakeAWish: React.FC = () => {
             {audioError}
           </p>
         )}
+
+        <audio
+          ref={audioRef}
+          src={SITE_ASSETS.birthdayAudio}
+          preload="auto"
+          loop
+          playsInline
+          className="hidden"
+        />
       </div>
     </section>
   );
