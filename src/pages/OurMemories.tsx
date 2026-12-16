@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useJourney } from '../context/JourneyContext';
@@ -101,65 +102,70 @@ export const OurMemories: React.FC = () => {
         </button>
       </div>
 
-      {/* Photo Lightbox Modal */}
-      {selectedPhoto && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-label={selectedPhoto.caption}
-          onClick={() => setSelectedIndex(null)}
-        >
+      {/* Photo Lightbox Modal (portaled to body so it sits above header) */}
+      {selectedPhoto &&
+        createPortal(
           <div
-            className="relative flex max-h-[92dvh] w-full max-w-lg flex-col items-center"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedPhoto.caption}
+            onClick={() => setSelectedIndex(null)}
           >
             <button
               type="button"
-              onClick={() => setSelectedIndex(null)}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedIndex(null);
+              }}
               aria-label="Close photo lightbox"
-              className="absolute -top-3 right-0 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-md transition hover:bg-white/25"
+              className="fixed right-4 top-4 z-[110] flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-md transition hover:bg-white/30 focus-visible:outline-2 focus-visible:outline-pink-300"
             >
               <X className="h-5 w-5" />
             </button>
 
-            <div className="polaroid-frame w-full max-w-sm sm:max-w-md">
-              <div className="aspect-[5/6] w-full overflow-hidden rounded-sm bg-purple-950">
-                <img
-                  src={selectedPhoto.src}
-                  alt={selectedPhoto.caption}
-                  className="h-full w-full object-cover"
-                />
+            <div
+              className="relative flex max-h-[92dvh] w-full max-w-lg flex-col items-center"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="polaroid-frame w-full max-w-sm sm:max-w-md">
+                <div className="aspect-[5/6] w-full overflow-hidden rounded-sm bg-purple-950">
+                  <img
+                    src={selectedPhoto.src}
+                    alt={selectedPhoto.caption}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <p className="font-handwritten mt-3 text-center text-xl text-rose-950 sm:text-2xl">
+                  {selectedPhoto.caption}
+                </p>
               </div>
-              <p className="font-handwritten mt-3 text-center text-xl text-rose-950 sm:text-2xl">
-                {selectedPhoto.caption}
-              </p>
-            </div>
 
-            <div className="mt-4 flex items-center gap-4">
-              <button
-                type="button"
-                onClick={showPrev}
-                aria-label="Previous memory"
-                className="glass-pill flex h-11 w-11 items-center justify-center rounded-full text-white transition hover:bg-white/20"
-              >
-                <ChevronLeft className="h-5 w-5" />
-              </button>
-              <span className="text-xs font-medium text-pink-100">
-                {(selectedIndex ?? 0) + 1} / {photos.length}
-              </span>
-              <button
-                type="button"
-                onClick={showNext}
-                aria-label="Next memory"
-                className="glass-pill flex h-11 w-11 items-center justify-center rounded-full text-white transition hover:bg-white/20"
-              >
-                <ChevronRight className="h-5 w-5" />
-              </button>
+              <div className="mt-4 flex items-center gap-4">
+                <button
+                  type="button"
+                  onClick={showPrev}
+                  aria-label="Previous memory"
+                  className="glass-pill flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-white transition hover:bg-white/20"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+                <span className="text-xs font-medium text-pink-100">
+                  {(selectedIndex ?? 0) + 1} / {photos.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={showNext}
+                  aria-label="Next memory"
+                  className="glass-pill flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-white transition hover:bg-white/20"
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </section>
   );
 };
