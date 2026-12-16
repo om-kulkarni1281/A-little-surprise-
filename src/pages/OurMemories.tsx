@@ -1,43 +1,149 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { PhotoLightbox } from '../components/PhotoLightbox';
 import { Tilt3DCard } from '../components/Tilt3DCard';
 import { useJourney } from '../context/JourneyContext';
-import { PAGE_4_CONTENT } from '../data/content';
+import { MemoryPhoto, PAGE_4_CONTENT } from '../data/content';
 
-export const OurMemories: React.FC = () => {
-  const { goToPage } = useJourney();
-  const prefersReducedMotion = useReducedMotion();
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-  const [activeChapter, setActiveChapter] = useState(0);
-  const chapterRefs = useRef<(HTMLElement | null)[]>([]);
-  const photos = PAGE_4_CONTENT.photos;
+interface MemoryChapterProps {
+  photo: MemoryPhoto;
+  index: number;
+  prefersReducedMotion: boolean;
+  onSelect: (index: number) => void;
+  onBecomeActive: (index: number) => void;
+}
 
-  // Track which memory chapter is currently in view for the subtle progress indicator
+const MemoryChapter: React.FC<MemoryChapterProps> = ({
+  photo,
+  index,
+  prefersReducedMotion,
+  onSelect,
+  onBecomeActive,
+}) => {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const isReversed = index % 2 === 1;
+
+  // Bidirectional scroll-linked 3D progress (0 = entering bottom, 0.5 = centered, 1 = exiting top)
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start end', 'end start'],
+  });
+
+  const rotateX = useTransform(
+    scrollYProgress,
+    [0, 0.28, 0.5, 0.72, 1],
+    [16, 4, 0, -6, -18]
+  );
+  const scale = useTransform(
+    scrollYProgress,
+    [0, 0.26, 0.5, 0.74, 1],
+    [0.86, 0.97, 1, 0.97, 0.86]
+  );
+  const opacity = useTransform(
+    scrollYProgress,
+    [0, 0.18, 0.5, 0.82, 1],
+    [0.2, 0.95, 1, 0.95, 0.2]
+  );
+  const y = useTransform(scrollYProgress, [0, 0.5, 1], [38, 0, -38]);
+  const z = useTransform(scrollYProgress, [0, 0.5, 1], [-70, 0, -70]);
+
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return;
+    const el = containerRef.current;
+    if (!el) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const idx = Number((entry.target as HTMLElement).dataset.index);
-            if (!Number.isNaN(idx)) {
-              setActiveChapter(idx);
-            }
-          }
+        if (entries[0]?.isIntersecting) {
+          onBecomeActive(index);
         }
       },
       { threshold: 0.45 }
     );
-
-    chapterRefs.current.forEach((el) => {
-      if (el) observer.observe(el);
-    });
-
+    observer.observe(el);
     return () => observer.disconnect();
-  }, [photos.length]);
+  }, [index, onBecomeActive]);
+
+  return (
+    <div
+      ref={containerRef}
+      style={{ perspective: '1200px' }}
+      className="w-full"
+    >
+      <motion.article
+        style={
+          prefersReducedMotion
+            ? undefined
+            : {
+                rotateX,
+                scale,
+                opacity,
+                y,
+                z,
+                transformStyle: 'preserve-3d',
+              }
+        }
+        className={`mx-auto flex w-full max-w-4xl flex-col items-center gap-7 md:gap-10 ${
+          isReversed ? 'md:flex-row-reverse' : 'md:flex-row'
+        }`}
+      >
+        {/* Large Prominent Photograph */}
+        <div className="relative w-full md:w-[64%]">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-4 rounded-3xl bg-gradient-to-tr from-pink-500/18 via-rose-400/10 to-amber-300/15 blur-2xl"
+          />
+          <Tilt3DCard maxTilt={5} className="relative w-full">
+            <button
+              type="button"
+              onClick={() => onSelect(index)}
+              aria-label={`View memory ${index + 1}: ${photo.caption}`}
+              className="group relative block w-full cursor-pointer overflow-hidden rounded-2xl border border-pink-100/35 bg-[#fffdf9]/95 p-2.5 shadow-[0_24px_55px_rgba(10,2,18,0.65)] transition hover:shadow-[0_28px_65px_rgba(236,72,153,0.3)] focus-visible:outline-2 focus-visible:outline-pink-300 sm:p-3.5"
+            >
+              <div className="overflow-hidden rounded-xl bg-purple-950/60">
+                <img
+                  src={photo.src}
+                  alt={photo.caption}
+                  loading="lazy"
+                  className="mx-auto max-h-[68dvh] w-full object-contain transition duration-500 group-hover:scale-[1.02]"
+                />
+              </div>
+            </button>
+          </Tilt3DCard>
+        </div>
+
+        {/* Elegant Caption & Chapter Details */}
+        <div
+          className={`flex w-full flex-col items-center text-center md:w-[36%] ${
+            isReversed
+              ? 'md:items-end md:text-right'
+              : 'md:items-start md:text-left'
+          }`}
+        >
+          <span className="mb-2 rounded-full border border-pink-200/30 bg-white/10 px-3 py-1 text-[11px] font-bold tracking-widest text-amber-200 uppercase">
+            {photo.dateLabel}
+          </span>
+          <p className="font-handwritten glow-pink-text text-3xl leading-snug text-cream sm:text-4xl">
+            {photo.caption}
+          </p>
+        </div>
+      </motion.article>
+    </div>
+  );
+};
+
+export const OurMemories: React.FC = () => {
+  const { goToPage } = useJourney();
+  const prefersReducedMotion = Boolean(useReducedMotion());
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [activeChapter, setActiveChapter] = useState(0);
+  const photos = PAGE_4_CONTENT.photos;
 
   return (
     <section
@@ -93,70 +199,18 @@ export const OurMemories: React.FC = () => {
         </div>
       </div>
 
-      {/* Seven Cinematic Memory Chapters */}
+      {/* Seven Scroll-Driven 3D Memory Chapters */}
       <div className="flex w-full flex-col gap-16 sm:gap-24">
-        {photos.map((photo, index) => {
-          const isReversed = index % 2 === 1;
-          return (
-            <motion.article
-              key={photo.id}
-              ref={(el) => {
-                chapterRefs.current[index] = el;
-              }}
-              data-index={index}
-              initial={
-                prefersReducedMotion
-                  ? { opacity: 1 }
-                  : { opacity: 0, y: 36, scale: 0.96 }
-              }
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.65, ease: 'easeOut' }}
-              className={`mx-auto flex w-full max-w-4xl flex-col items-center gap-7 md:gap-10 ${
-                isReversed ? 'md:flex-row-reverse' : 'md:flex-row'
-              }`}
-            >
-              {/* Large Prominent Photograph (~70% width) */}
-              <div className="relative w-full md:w-[64%]">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -inset-4 rounded-3xl bg-gradient-to-tr from-pink-500/18 via-rose-400/10 to-amber-300/15 blur-2xl"
-                />
-                <Tilt3DCard maxTilt={5} className="relative w-full">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedIndex(index)}
-                    aria-label={`View memory ${index + 1}: ${photo.caption}`}
-                    className="group relative block w-full cursor-pointer overflow-hidden rounded-2xl border border-pink-100/35 bg-[#fffdf9]/95 p-2.5 shadow-[0_24px_55px_rgba(10,2,18,0.65)] transition hover:shadow-[0_28px_65px_rgba(236,72,153,0.3)] focus-visible:outline-2 focus-visible:outline-pink-300 sm:p-3.5"
-                  >
-                    <div className="overflow-hidden rounded-xl bg-purple-950/60">
-                      <img
-                        src={photo.src}
-                        alt={photo.caption}
-                        loading="lazy"
-                        className="mx-auto max-h-[68dvh] w-full object-contain transition duration-500 group-hover:scale-[1.02]"
-                      />
-                    </div>
-                  </button>
-                </Tilt3DCard>
-              </div>
-
-              {/* Elegant Caption & Chapter Details */}
-              <div
-                className={`flex w-full flex-col items-center text-center md:w-[36%] ${
-                  isReversed ? 'md:items-end md:text-right' : 'md:items-start md:text-left'
-                }`}
-              >
-                <span className="mb-2 rounded-full border border-pink-200/30 bg-white/10 px-3 py-1 text-[11px] font-bold tracking-widest text-amber-200 uppercase">
-                  {photo.dateLabel}
-                </span>
-                <p className="font-handwritten glow-pink-text text-3xl leading-snug text-cream sm:text-4xl">
-                  {photo.caption}
-                </p>
-              </div>
-            </motion.article>
-          );
-        })}
+        {photos.map((photo, index) => (
+          <MemoryChapter
+            key={photo.id}
+            photo={photo}
+            index={index}
+            prefersReducedMotion={prefersReducedMotion}
+            onSelect={setSelectedIndex}
+            onBecomeActive={setActiveChapter}
+          />
+        ))}
       </div>
 
       {/* Final Emotional Section */}
