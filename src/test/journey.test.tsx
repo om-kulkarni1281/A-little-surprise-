@@ -185,7 +185,7 @@ describe('Birthday Surprise 8-Page Journey', () => {
     });
     vi.useRealTimers();
 
-    // Step 1 -> Step 2 -> Step 3 -> Step 4
+    // Step 1 (Message) -> Step 2 (Memories) -> Step 3 (Final Wish)
     await waitFor(() => {
       expect(screen.getByText(/A Letter From My Heart/i)).toBeInTheDocument();
     });
@@ -195,11 +195,7 @@ describe('Birthday Surprise 8-Page Journey', () => {
       expect(screen.getByText(/Our Little Gallery/i)).toBeInTheDocument();
       expect(screen.queryByText(/A Letter From My Heart/i)).not.toBeInTheDocument();
     });
-    fireEvent.click(screen.getByRole('button', { name: /Next Surprise →/i }));
-
-    await waitFor(() => {
-      expect(screen.getByText(/A Special Video For You/i)).toBeInTheDocument();
-    });
+    expect(screen.queryByText(/A Special Video For You/i)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Final Wish →/i }));
 
     await waitFor(() => {

@@ -1,16 +1,12 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Film, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import { GiftBoxIllustration } from '../components/GiftBoxIllustration';
 import { Modal } from '../components/Modal';
 import { useJourney } from '../context/JourneyContext';
-import {
-  PAGE_4_CONTENT,
-  PAGE_8_CONTENT,
-  SITE_ASSETS,
-} from '../data/content';
+import { PAGE_4_CONTENT, PAGE_8_CONTENT } from '../data/content';
 
-type RevealStep = 0 | 1 | 2 | 3 | 4;
+type RevealStep = 0 | 1 | 2 | 3;
 
 export const FinalSurprise: React.FC = () => {
   const { resetJourney, goToPage } = useJourney();
@@ -20,7 +16,6 @@ export const FinalSurprise: React.FC = () => {
     src: string;
     caption: string;
   } | null>(null);
-  const [videoMissing, setVideoMissing] = useState(false);
 
   const floatingPhotos = PAGE_4_CONTENT.photos.slice(0, 4);
 
@@ -36,7 +31,7 @@ export const FinalSurprise: React.FC = () => {
       aria-label="Final Birthday Surprise"
       className="mx-auto flex w-full max-w-4xl flex-col items-center text-center"
     >
-      {revealStep < 4 ? (
+      {revealStep < 3 ? (
         <>
           <div className="mb-6">
             <h1 className="font-handwritten glow-pink-text text-4xl font-bold text-cream sm:text-5xl">
@@ -105,7 +100,7 @@ export const FinalSurprise: React.FC = () => {
           </div>
         </>
       ) : (
-        /* STEP 4 — Full-screen Emotional Final Birthday Wish */
+        /* STEP 3 — Full-screen Emotional Final Birthday Wish */
         <motion.div
           initial={{ opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -122,14 +117,14 @@ export const FinalSurprise: React.FC = () => {
           </motion.div>
 
           <div className="space-y-5">
-            {PAGE_8_CONTENT.step4Message.map((line, i) => (
+            {PAGE_8_CONTENT.finalMessage.map((line, i) => (
               <motion.p
                 key={i}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.35 }}
                 className={
-                  i === PAGE_8_CONTENT.step4Message.length - 1
+                  i === PAGE_8_CONTENT.finalMessage.length - 1
                     ? 'font-handwritten glow-pink-text text-4xl font-bold text-amber-200 sm:text-5xl'
                     : 'font-serif-romantic text-xl leading-relaxed text-pink-50/95 sm:text-2xl'
                 }
@@ -153,7 +148,7 @@ export const FinalSurprise: React.FC = () => {
         </motion.div>
       )}
 
-      {/* Guided Sequence Modals: Step 1 -> Step 2 -> Step 3 -> Step 4 */}
+      {/* Guided Sequence Modals: Step 1 (Message) -> Step 2 (Memories) -> Step 3 (Final Wish) */}
       <Modal
         isOpen={revealStep === 1}
         onClose={() => setRevealStep(0)}
@@ -231,48 +226,6 @@ export const FinalSurprise: React.FC = () => {
           <button
             type="button"
             onClick={() => setRevealStep(3)}
-            className="cta-glow-btn cursor-pointer rounded-full px-7 py-2.5 text-sm font-bold text-white"
-          >
-            Next Surprise →
-          </button>
-        </div>
-      </Modal>
-
-      <Modal
-        isOpen={revealStep === 3}
-        onClose={() => setRevealStep(0)}
-        title={PAGE_8_CONTENT.step3Title}
-        maxWidthClass="max-w-xl"
-      >
-        {videoMissing ? (
-          <div className="flex flex-col items-center rounded-2xl border border-pink-200/25 bg-black/30 px-5 py-10 text-center">
-            <Film className="mb-3 h-10 w-10 text-amber-300" />
-            <p className="font-serif-romantic text-xl text-pink-100">
-              Your special video will appear here once you add{' '}
-              <code className="rounded bg-white/10 px-1.5 py-0.5 text-sm text-amber-200">
-                public/assets/video/birthday-video.mp4
-              </code>
-              .
-            </p>
-          </div>
-        ) : (
-          <div className="overflow-hidden rounded-2xl border border-pink-200/25 bg-black">
-            <video
-              controls
-              playsInline
-              preload="metadata"
-              onError={() => setVideoMissing(true)}
-              className="aspect-video w-full"
-            >
-              <source src={SITE_ASSETS.birthdayVideo} type="video/mp4" />
-            </video>
-          </div>
-        )}
-
-        <div className="mt-6 flex justify-end">
-          <button
-            type="button"
-            onClick={() => setRevealStep(4)}
             className="cta-glow-btn cursor-pointer rounded-full px-7 py-2.5 text-sm font-bold text-white"
           >
             Final Wish →

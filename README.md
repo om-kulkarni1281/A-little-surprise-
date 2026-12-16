@@ -31,11 +31,7 @@ A built-in music-box rendition of "Happy Birthday" is included at:
 
 To use your own custom song (e.g. `happy-birthday.mp3`), place it in `public/assets/audio/` and update `SITE_ASSETS.birthdayAudio` in `src/data/content.ts`. Play/Pause and Mute/Unmute controls are available on Page 7.
 
-### 3. Special Video (`public/assets/video/birthday-video.mp4`)
-Place your personal video file at:
-- `public/assets/video/birthday-video.mp4`
-
-### 4. Text, Letter & Quiz Answers (`src/data/content.ts`)
+### 3. Text, Letter & Quiz Answers (`src/data/content.ts`)
 All headings, gift messages, photo captions, quiz questions, the Page 6 love letter, and the Page 8 final message are stored in `src/data/content.ts`.
 
 ## Deploying to Vercel

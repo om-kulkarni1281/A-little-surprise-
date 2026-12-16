@@ -35,7 +35,6 @@ export interface QuizQuestion {
 export const SITE_ASSETS = {
   background: '/assets/images/birthday-background.jpg',
   birthdayAudio: '/assets/audio/happy-birthday.wav',
-  birthdayVideo: '/assets/video/birthday-video.mp4',
 };
 
 export const PAGE_1_CONTENT = {
@@ -244,8 +243,7 @@ export const PAGE_8_CONTENT = {
     'I hope this little journey made you smile as brightly as you make me smile every single day. ❤️',
   ],
   step2Title: 'Our Little Gallery 📸',
-  step3Title: 'A Special Video For You 🎥',
-  step4Message: [
+  finalMessage: [
     'No matter how many birthdays come, I hope I get to celebrate many more with you.',
     'You deserve all the happiness in the world.',
     'Happy Birthday, once again! ❤️',
