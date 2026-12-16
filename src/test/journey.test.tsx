@@ -164,13 +164,13 @@ describe('Birthday Surprise 8-Page Journey', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Continue →/i }));
 
-    // PAGE 7: Make a Wish (no heart indicator, no music before clicking Blow the Candle)
+    // PAGE 7: Make a Wish (no music before clicking Blow the Candle, no manual control pill)
     await waitFor(() => {
       expect(screen.getByText(/Make a Wish\.\.\./i)).toBeInTheDocument();
     });
     expect(screen.queryByRole('progressbar', { name: /Love quiz progress/i })).not.toBeInTheDocument();
     expect(playMock).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: /Mute birthday song/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Mute birthday song/i })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Blow the Candle/i }));
     await waitFor(() => {

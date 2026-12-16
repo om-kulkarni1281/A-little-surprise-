@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { AnimatePresence, motion } from 'framer-motion';
-import { MusicControl } from '../components/MusicControl';
 import {
   CuteTeddyIllustration,
   FairyLightsGarland,
@@ -32,11 +31,8 @@ export const MakeAWish: React.FC = () => {
   const { candleBlown, markCandleBlown, goToPage } = useJourney();
   const [showPetalShower, setShowPetalShower] = useState(false);
 
-  // Page 7-only audio state — never autoplays on mount and stops immediately on unmount
+  // Page 7-only audio state — plays automatically on Blow the Candle and stops on unmount
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [isPlayingAudio, setIsPlayingAudio] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
-  const [audioMissing, setAudioMissing] = useState(false);
   const [audioError, setAudioError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -45,24 +41,14 @@ export const MakeAWish: React.FC = () => {
     audio.preload = 'auto';
     audio.volume = 0.7;
 
-    const handlePlay = () => {
-      setIsPlayingAudio(true);
-      setAudioError(null);
-      setAudioMissing(false);
-    };
-    const handlePause = () => setIsPlayingAudio(false);
-    const handleEnded = () => setIsPlayingAudio(false);
+    const handlePlay = () => setAudioError(null);
     const handleError = () => {
-      setAudioMissing(true);
-      setIsPlayingAudio(false);
       setAudioError(
         `Birthday audio could not be loaded (${SITE_ASSETS.birthdayAudio}).`
       );
     };
 
     audio.addEventListener('play', handlePlay);
-    audio.addEventListener('pause', handlePause);
-    audio.addEventListener('ended', handleEnded);
     audio.addEventListener('error', handleError);
     audioRef.current = audio;
 
@@ -71,8 +57,6 @@ export const MakeAWish: React.FC = () => {
       audio.pause();
       audio.currentTime = 0;
       audio.removeEventListener('play', handlePlay);
-      audio.removeEventListener('pause', handlePause);
-      audio.removeEventListener('ended', handleEnded);
       audio.removeEventListener('error', handleError);
       audioRef.current = null;
     };
@@ -80,52 +64,18 @@ export const MakeAWish: React.FC = () => {
 
   const startBirthdayAudio = useCallback(() => {
     const audio = audioRef.current;
-    if (!audio || audioMissing) return;
-    audio.muted = isMuted;
+    if (!audio) return;
     // Prevent duplicate/overlapping playback
     if (!audio.paused) return;
 
     const playPromise = audio.play();
     if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch((err: unknown) => {
-        const name = err instanceof Error ? err.name : '';
-        if (name === 'NotAllowedError') {
-          setAudioError('Tap Play below to start the birthday song.');
-        } else {
-          setAudioMissing(true);
-          setAudioError(
-            `Birthday audio could not be played (${SITE_ASSETS.birthdayAudio}).`
-          );
-        }
-        setIsPlayingAudio(false);
+      playPromise.catch(() => {
+        setAudioError(
+          `Birthday audio could not be played (${SITE_ASSETS.birthdayAudio}).`
+        );
       });
     }
-  }, [audioMissing, isMuted]);
-
-  const togglePlayPause = useCallback(() => {
-    const audio = audioRef.current;
-    if (!audio || audioMissing) return;
-    if (!audio.paused) {
-      audio.pause();
-    } else {
-      audio.muted = isMuted;
-      const p = audio.play();
-      if (p && typeof p.catch === 'function') {
-        p.catch(() => {
-          setAudioError('Could not play the birthday song.');
-        });
-      }
-    }
-  }, [audioMissing, isMuted]);
-
-  const toggleMute = useCallback(() => {
-    setIsMuted((prev) => {
-      const next = !prev;
-      if (audioRef.current) {
-        audioRef.current.muted = next;
-      }
-      return next;
-    });
   }, []);
 
   const handleBlowCandle = () => {
@@ -198,19 +148,7 @@ export const MakeAWish: React.FC = () => {
       {/* Celebration Stage */}
       <div className="glass-card relative flex w-full flex-col items-center overflow-hidden rounded-3xl px-6 pb-8 pt-3 sm:px-10">
         {/* Top Fairy Lights */}
-        <FairyLightsGarland className="mb-1 h-8 w-full" />
-
-        {/* Page 7 Audio Controls */}
-        <div className="mb-3 flex w-full justify-end">
-          <MusicControl
-            isPlaying={isPlayingAudio}
-            isMuted={isMuted}
-            audioMissing={audioMissing}
-            audioError={audioError}
-            onTogglePlayPause={togglePlayPause}
-            onToggleMute={toggleMute}
-          />
-        </div>
+        <FairyLightsGarland className="mb-2 h-8 w-full" />
 
         {/* Decorative Surroundings + Cake */}
         <div className="relative flex w-full items-end justify-center gap-2 sm:gap-5">
