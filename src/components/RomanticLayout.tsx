@@ -18,10 +18,10 @@ export const RomanticLayout: React.FC<RomanticLayoutProps> = ({ children }) => {
       <div className="romantic-bg-overlay" aria-hidden="true" />
       <FloatingParticles />
 
-      {/* Top Navigation & Progress Bar */}
-      <header className="relative z-20 mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-4 pt-4 sm:px-6 sm:pt-5">
-        <div className="flex min-w-[76px] items-center">
-          {currentPage > 1 && (
+      {/* Top Navigation & Page 5 Heart Indicator */}
+      {currentPage > 1 && (
+        <header className="relative z-20 mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-4 pt-4 sm:px-6 sm:pt-5">
+          <div className="flex min-w-[76px] items-center">
             <button
               type="button"
               onClick={goBack}
@@ -31,13 +31,13 @@ export const RomanticLayout: React.FC<RomanticLayoutProps> = ({ children }) => {
               <ArrowLeft className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Back</span>
             </button>
-          )}
-        </div>
+          </div>
 
-        <HeartProgress />
+          {currentPage === 5 && <HeartProgress />}
 
-        <div className="min-w-[76px]" aria-hidden="true" />
-      </header>
+          <div className="min-w-[76px]" aria-hidden="true" />
+        </header>
+      )}
 
       {/* Main Page Content */}
       <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-6 sm:px-6 sm:py-8">

@@ -35,16 +35,18 @@ describe('Birthday Surprise 8-Page Journey', () => {
   it('navigates sequentially through all 8 pages and completes all key interactions', async () => {
     render(<App />);
 
-    // PAGE 1: Birthday Welcome
+    // PAGE 1: Birthday Welcome (no 4-heart indicator)
     expect(screen.getByText(/Happy Birthday, My Love!/i)).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: /Love quiz decorative hearts/i })).not.toBeInTheDocument();
     const bgLayer = document.querySelector('.romantic-bg-layer');
     expect(bgLayer).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /OPEN YOUR SURPRISE/i }));
 
-    // PAGE 2: The Cute Question
+    // PAGE 2: The Cute Question (no 4-heart indicator)
     await waitFor(() => {
       expect(screen.getByText(/Do You Love Me\?/i)).toBeInTheDocument();
     });
+    expect(screen.queryByRole('group', { name: /Love quiz decorative hearts/i })).not.toBeInTheDocument();
 
     const noBtn = screen.getByRole('button', { name: /No \(playful dodging button\)/i });
     fireEvent.mouseEnter(noBtn);
@@ -55,14 +57,14 @@ describe('Birthday Surprise 8-Page Journey', () => {
     await waitFor(() => {
       expect(screen.getByText(/You're my favourite person!/i)).toBeInTheDocument();
     });
-    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
 
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Continue →/i }));
 
-    // PAGE 3: Choose Your Gift
+    // PAGE 3: Choose Your Gift (no 4-heart indicator)
     await waitFor(() => {
       expect(screen.getByText(/Pick a Gift for You/i)).toBeInTheDocument();
     });
+    expect(screen.queryByRole('group', { name: /Love quiz decorative hearts/i })).not.toBeInTheDocument();
 
     vi.useFakeTimers();
     fireEvent.click(screen.getByRole('button', { name: /Open gift: Sweet Promise/i }));
@@ -74,14 +76,14 @@ describe('Birthday Surprise 8-Page Journey', () => {
     await waitFor(() => {
       expect(screen.getByText(/A Little Promise for You/i)).toBeInTheDocument();
     });
-    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '2');
 
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Continue →/i }));
 
-    // PAGE 4: Our Memories
+    // PAGE 4: Our Memories (no 4-heart indicator)
     await waitFor(() => {
       expect(screen.getByText(/Our Beautiful Memories/i)).toBeInTheDocument();
     });
+    expect(screen.queryByRole('group', { name: /Love quiz decorative hearts/i })).not.toBeInTheDocument();
 
     // Open lightbox on first photo
     fireEvent.click(screen.getByAltText(/The smile that always brightens my whole day/i));
@@ -92,10 +94,13 @@ describe('Birthday Surprise 8-Page Journey', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Next Surprise →/i }));
 
-    // PAGE 5: A Little Love Quiz
+    // PAGE 5: A Little Love Quiz (4-heart indicator visible and stays unfilled)
     await waitFor(() => {
       expect(screen.getByText(/A Little Love Quiz/i)).toBeInTheDocument();
     });
+    const heartGroup = screen.getByRole('group', { name: /Love quiz decorative hearts/i });
+    expect(heartGroup).toBeInTheDocument();
+    expect(heartGroup.querySelectorAll('path[fill="transparent"]')).toHaveLength(4);
 
     const correctAnswers = [
       /Both at the same time ❤️/i,
@@ -127,14 +132,16 @@ describe('Birthday Surprise 8-Page Journey', () => {
     await waitFor(() => {
       expect(screen.getByText(/Quiz Completed! You know us so well!/i)).toBeInTheDocument();
     });
-    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '3');
+    // All 4 hearts remain unfilled after completing the quiz
+    expect(heartGroup.querySelectorAll('path[fill="transparent"]')).toHaveLength(4);
 
     fireEvent.click(screen.getByRole('button', { name: /Continue →/i }));
 
-    // PAGE 6: A Special Message for You
+    // PAGE 6: A Special Message for You (no 4-heart indicator)
     await waitFor(() => {
       expect(screen.getByText(/A Special Message for You/i)).toBeInTheDocument();
     });
+    expect(screen.queryByRole('group', { name: /Love quiz decorative hearts/i })).not.toBeInTheDocument();
     vi.useFakeTimers();
     fireEvent.click(screen.getByRole('button', { name: /Open love letter envelope/i }));
     act(() => {
@@ -148,10 +155,11 @@ describe('Birthday Surprise 8-Page Journey', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Continue →/i }));
 
-    // PAGE 7: Make a Wish (no music before clicking Blow the Candle)
+    // PAGE 7: Make a Wish (no 4-heart indicator, no music before clicking Blow the Candle)
     await waitFor(() => {
       expect(screen.getByText(/Make a Wish\.\.\./i)).toBeInTheDocument();
     });
+    expect(screen.queryByRole('group', { name: /Love quiz decorative hearts/i })).not.toBeInTheDocument();
     expect(playMock).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: /Mute birthday song/i })).toBeInTheDocument();
 
@@ -160,14 +168,14 @@ describe('Birthday Surprise 8-Page Journey', () => {
       expect(screen.getByText(/May all your wishes come true!/i)).toBeInTheDocument();
     });
     expect(playMock).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '4');
 
     fireEvent.click(screen.getByRole('button', { name: /Reveal Your Surprise →/i }));
 
-    // PAGE 8: Final Birthday Surprise (music stopped upon leaving Page 7)
+    // PAGE 8: Final Birthday Surprise (no 4-heart indicator, music stopped upon leaving Page 7)
     await waitFor(() => {
       expect(screen.getByText(/Your Birthday Surprise/i)).toBeInTheDocument();
     });
+    expect(screen.queryByRole('group', { name: /Love quiz decorative hearts/i })).not.toBeInTheDocument();
     expect(pauseMock).toHaveBeenCalled();
 
     vi.useFakeTimers();

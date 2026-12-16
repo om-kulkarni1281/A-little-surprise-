@@ -33,7 +33,6 @@ const ROUTE_TO_PAGE: Record<string, PageNumber> = {
 interface PersistedState {
   currentPage: PageNumber;
   maxReachedPage: PageNumber;
-  hearts: [boolean, boolean, boolean, boolean];
   openedGiftIds: string[];
   quizQuestionIndex: number;
   quizCompleted: boolean;
@@ -46,7 +45,6 @@ const STORAGE_KEY = 'birthday-surprise-journey-v1';
 const DEFAULT_STATE: PersistedState = {
   currentPage: 1,
   maxReachedPage: 1,
-  hearts: [false, false, false, false],
   openedGiftIds: [],
   quizQuestionIndex: 0,
   quizCompleted: false,
@@ -89,7 +87,6 @@ function loadInitialState(): PersistedState {
 interface JourneyContextValue extends PersistedState {
   goToPage: (page: PageNumber) => void;
   goBack: () => void;
-  fillHeart: (index: 0 | 1 | 2 | 3) => void;
   markGiftOpened: (giftId: string) => void;
   setQuizQuestionIndex: (index: number) => void;
   completeQuiz: () => void;
@@ -163,31 +160,15 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({
     });
   }, []);
 
-  const fillHeart = useCallback((index: 0 | 1 | 2 | 3) => {
-    setState((prev) => {
-      if (prev.hearts[index]) return prev;
-      const nextHearts: [boolean, boolean, boolean, boolean] = [
-        ...prev.hearts,
-      ] as [boolean, boolean, boolean, boolean];
-      nextHearts[index] = true;
-      return { ...prev, hearts: nextHearts };
-    });
-  }, []);
-
   const markGiftOpened = useCallback((giftId: string) => {
     setState((prev) => {
       const already = prev.openedGiftIds.includes(giftId);
       const nextOpened = already
         ? prev.openedGiftIds
         : [...prev.openedGiftIds, giftId];
-      const nextHearts: [boolean, boolean, boolean, boolean] = [
-        ...prev.hearts,
-      ] as [boolean, boolean, boolean, boolean];
-      nextHearts[1] = true;
       return {
         ...prev,
         openedGiftIds: nextOpened,
-        hearts: nextHearts,
       };
     });
   }, []);
@@ -197,17 +178,10 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   const completeQuiz = useCallback(() => {
-    setState((prev) => {
-      const nextHearts: [boolean, boolean, boolean, boolean] = [
-        ...prev.hearts,
-      ] as [boolean, boolean, boolean, boolean];
-      nextHearts[2] = true;
-      return {
-        ...prev,
-        quizCompleted: true,
-        hearts: nextHearts,
-      };
-    });
+    setState((prev) => ({
+      ...prev,
+      quizCompleted: true,
+    }));
   }, []);
 
   const markEnvelopeOpened = useCallback(() => {
@@ -215,17 +189,10 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   const markCandleBlown = useCallback(() => {
-    setState((prev) => {
-      const nextHearts: [boolean, boolean, boolean, boolean] = [
-        ...prev.hearts,
-      ] as [boolean, boolean, boolean, boolean];
-      nextHearts[3] = true;
-      return {
-        ...prev,
-        candleBlown: true,
-        hearts: nextHearts,
-      };
-    });
+    setState((prev) => ({
+      ...prev,
+      candleBlown: true,
+    }));
   }, []);
 
   const resetJourney = useCallback(() => {
@@ -238,7 +205,6 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({
         ...state,
         goToPage,
         goBack,
-        fillHeart,
         markGiftOpened,
         setQuizQuestionIndex,
         completeQuiz,

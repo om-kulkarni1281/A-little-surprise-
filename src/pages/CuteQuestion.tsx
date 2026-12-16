@@ -5,7 +5,7 @@ import { useJourney } from '../context/JourneyContext';
 import { PAGE_2_CONTENT } from '../data/content';
 
 export const CuteQuestion: React.FC = () => {
-  const { fillHeart, goToPage } = useJourney();
+  const { goToPage } = useJourney();
   const [showPopup, setShowPopup] = useState(false);
   const [noOffset, setNoOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [dodgeCount, setDodgeCount] = useState(0);
@@ -48,7 +48,6 @@ export const CuteQuestion: React.FC = () => {
   }, [noOffset]);
 
   const handleYesClick = () => {
-    fillHeart(0);
     setShowPopup(true);
   };
 
