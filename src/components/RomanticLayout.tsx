@@ -12,7 +12,7 @@ export const RomanticLayout: React.FC<RomanticLayoutProps> = ({ children }) => {
   const { currentPage, goBack } = useJourney();
 
   return (
-    <div className="relative isolate flex min-h-dvh flex-col">
+    <div className="relative isolate flex min-h-screen flex-col overflow-x-clip">
       {/* Shared Dreamy Background */}
       <div className="romantic-bg-layer" aria-hidden="true" />
       <div className="romantic-bg-overlay" aria-hidden="true" />
@@ -40,8 +40,8 @@ export const RomanticLayout: React.FC<RomanticLayoutProps> = ({ children }) => {
       )}
 
       {/* Main Page Content */}
-      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-6 sm:px-6 sm:py-8">
-        {children}
+      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-6 sm:px-6 sm:py-8">
+        <div className="my-auto w-full">{children}</div>
       </main>
     </div>
   );
