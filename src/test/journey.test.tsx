@@ -79,11 +79,12 @@ describe('Birthday Surprise 8-Page Journey', () => {
 
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Continue →/i }));
 
-    // PAGE 4: Our Memories (no heart indicator)
+    // PAGE 4: Our Memory Lane (no heart indicator)
     await waitFor(() => {
-      expect(screen.getByText(/Our Beautiful Memories/i)).toBeInTheDocument();
+      expect(screen.getByText(/Every Picture Holds a Little Piece of Us/i)).toBeInTheDocument();
     });
     expect(screen.queryByRole('progressbar', { name: /Love quiz progress/i })).not.toBeInTheDocument();
+    expect(screen.getByText(/Some moments become memories, but some memories stay forever\./i)).toBeInTheDocument();
 
     // Open lightbox on first photo
     fireEvent.click(screen.getAllByAltText(/That smile & the little flower in your hair/i)[0]);
@@ -224,7 +225,7 @@ describe('Birthday Surprise 8-Page Journey', () => {
     window.location.hash = '#/our-memories';
     render(<App />);
     await waitFor(() => {
-      expect(screen.getByText(/Our Beautiful Memories/i)).toBeInTheDocument();
+      expect(screen.getByText(/Every Picture Holds a Little Piece of Us/i)).toBeInTheDocument();
     });
 
     // Browser hashchange to Page 7

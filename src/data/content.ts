@@ -91,8 +91,10 @@ export const PAGE_3_CONTENT = {
 };
 
 export const PAGE_4_CONTENT = {
-  heading: 'Our Beautiful Memories ♡',
-  subtitle: 'Every picture has a little story...',
+  heading: 'Our Memory Lane',
+  introQuote: 'Every Picture Holds a Little Piece of Us ❤️',
+  subtitle: 'Scroll slowly through our favourite moments...',
+  finalQuote: 'Some moments become memories, but some memories stay forever. ❤️',
   nextLabel: 'Next Surprise →',
   photos: [
     {
