@@ -237,28 +237,6 @@ export const PAGE_8_CONTENT = {
     'I hope this little journey made you smile as brightly as you make me smile every single day. ❤️',
   ],
   step2Title: 'Our Little Gallery 📸',
-  floatingPhotos: [
-    {
-      id: 'float-1',
-      src: '/assets/images/memories/photo-8.jpeg',
-      caption: 'Pretty in pink, always brightening my day 🌸',
-    },
-    {
-      id: 'float-2',
-      src: '/assets/images/memories/photo-9.jpeg',
-      caption: 'Never letting go of this hand 🤝❤️',
-    },
-    {
-      id: 'float-3',
-      src: '/assets/images/memories/photo-10.jpeg',
-      caption: 'Caught in a sweet little moment ✨',
-    },
-    {
-      id: 'float-4',
-      src: '/assets/images/memories/photo-11.jpeg',
-      caption: 'Our cutest, silliest little moments 😂💗',
-    },
-  ],
   galleryPhotos: [
     {
       id: 'gal-1',

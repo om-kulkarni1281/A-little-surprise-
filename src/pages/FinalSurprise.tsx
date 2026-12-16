@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { RotateCcw } from 'lucide-react';
 import { GiftBoxIllustration } from '../components/GiftBoxIllustration';
 import { Modal } from '../components/Modal';
@@ -16,15 +16,12 @@ type RevealStep = 0 | 1 | 2 | 3;
 
 export const FinalSurprise: React.FC = () => {
   const { resetJourney, goToPage } = useJourney();
-  const prefersReducedMotion = useReducedMotion();
   const [boxOpened, setBoxOpened] = useState(false);
   const [revealStep, setRevealStep] = useState<RevealStep>(0);
   const [activePhotoSrc, setActivePhotoSrc] = useState<{
     src: string;
     caption: string;
   } | null>(null);
-
-  const floatingPhotos = PAGE_8_CONTENT.floatingPhotos;
 
   const handleOpenSurprise = () => {
     setBoxOpened(true);
@@ -50,141 +47,39 @@ export const FinalSurprise: React.FC = () => {
           </div>
 
           {/* Centralized Interactive 3D Gift Stage */}
-          <Tilt3DCard maxTilt={5} className="w-full max-w-3xl">
-            <div className="glass-card relative flex w-full flex-col items-center overflow-hidden rounded-3xl px-5 pb-9 pt-3 sm:px-8">
+          <Tilt3DCard maxTilt={5} className="w-full max-w-xl">
+            <div className="glass-card relative flex w-full flex-col items-center overflow-hidden rounded-3xl px-6 pb-10 pt-3 sm:px-10">
               <FairyLightsGarland className="mb-3 h-8 w-full" />
 
-              <div className="grid w-full grid-cols-1 items-center gap-6 sm:grid-cols-[108px_1fr_108px] sm:gap-4 md:grid-cols-[124px_1fr_124px]">
-                {/* Left Column Polaroids (Desktop/Tablet) */}
-                <div
-                  className="pointer-events-none hidden flex-col items-center gap-7 sm:flex"
-                  aria-hidden="true"
-                >
-                  {floatingPhotos.slice(0, 2).map((photo, idx) => (
-                    <motion.div
-                      key={photo.id}
-                      animate={
-                        prefersReducedMotion
-                          ? undefined
-                          : { y: [0, -6, 0] }
-                      }
-                      transition={{
-                        duration: 3.6 + idx * 0.4,
-                        delay: idx * 0.35,
-                        repeat: Infinity,
-                        ease: 'easeInOut',
-                      }}
-                      style={{ rotate: idx === 0 ? '-6deg' : '5deg' }}
-                      className="relative w-20 rounded-md border border-pink-100/80 bg-[#fffdf9] p-1.5 pb-3.5 shadow-[0_14px_28px_rgba(10,2,18,0.52)] md:w-[88px]"
-                    >
-                      <span className="absolute -top-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-rose-400/90 shadow-sm" />
-                      <img
-                        src={photo.src}
-                        alt=""
-                        className="aspect-[5/6] w-full rounded-[3px] object-cover"
-                      />
-                    </motion.div>
-                  ))}
-                </div>
-
-                {/* Center Stage: Teddy, Roses, Gift Box, CTA (unchanged) */}
-                <div className="flex flex-col items-center">
-                  <div className="mb-2 flex items-center gap-4" aria-hidden="true">
-                    <RoseAccent className="h-10 w-10 sm:h-12 sm:w-12" />
-                    <CuteTeddyIllustration className="h-16 w-16 sm:h-20 sm:w-20" />
-                    <RoseAccent className="h-10 w-10 sm:h-12 sm:w-12" />
-                  </div>
-
-                  <motion.button
-                    type="button"
-                    onClick={handleOpenSurprise}
-                    whileHover={{ scale: 1.04 }}
-                    whileTap={{ scale: 0.97 }}
-                    aria-label="Open your final birthday surprise"
-                    className="cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-300"
-                  >
-                    <GiftBoxIllustration
-                      colorScheme="gold"
-                      isOpen={boxOpened}
-                      size="lg"
-                      showTag
-                    />
-                  </motion.button>
-
-                  <button
-                    type="button"
-                    onClick={handleOpenSurprise}
-                    className="cta-glow-btn mt-6 cursor-pointer rounded-full px-8 py-4 text-sm font-bold tracking-wider text-white uppercase sm:text-base"
-                  >
-                    {PAGE_8_CONTENT.ctaLabel}
-                  </button>
-                </div>
-
-                {/* Right Column Polaroids (Desktop/Tablet) */}
-                <div
-                  className="pointer-events-none hidden flex-col items-center gap-7 sm:flex"
-                  aria-hidden="true"
-                >
-                  {floatingPhotos.slice(2, 4).map((photo, idx) => (
-                    <motion.div
-                      key={photo.id}
-                      animate={
-                        prefersReducedMotion
-                          ? undefined
-                          : { y: [0, -6, 0] }
-                      }
-                      transition={{
-                        duration: 3.8 + idx * 0.4,
-                        delay: 0.5 + idx * 0.35,
-                        repeat: Infinity,
-                        ease: 'easeInOut',
-                      }}
-                      style={{ rotate: idx === 0 ? '6deg' : '-5deg' }}
-                      className="relative w-20 rounded-md border border-pink-100/80 bg-[#fffdf9] p-1.5 pb-3.5 shadow-[0_14px_28px_rgba(10,2,18,0.52)] md:w-[88px]"
-                    >
-                      <span className="absolute -top-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-amber-300/90 shadow-sm" />
-                      <img
-                        src={photo.src}
-                        alt=""
-                        className="aspect-[5/6] w-full rounded-[3px] object-cover"
-                      />
-                    </motion.div>
-                  ))}
-                </div>
+              <div className="mb-2 flex items-center gap-4" aria-hidden="true">
+                <RoseAccent className="h-10 w-10 sm:h-12 sm:w-12" />
+                <CuteTeddyIllustration className="h-16 w-16 sm:h-20 sm:w-20" />
+                <RoseAccent className="h-10 w-10 sm:h-12 sm:w-12" />
               </div>
 
-              {/* Mobile Scrapbook Strip (non-overlapping, symmetrical) */}
-              <div
-                className="pointer-events-none mt-7 flex items-center justify-center gap-2.5 sm:hidden"
-                aria-hidden="true"
+              <motion.button
+                type="button"
+                onClick={handleOpenSurprise}
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.97 }}
+                aria-label="Open your final birthday surprise"
+                className="cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-300"
               >
-                {floatingPhotos.map((photo, idx) => (
-                  <motion.div
-                    key={photo.id}
-                    animate={
-                      prefersReducedMotion
-                        ? undefined
-                        : { y: [0, -4, 0] }
-                    }
-                    transition={{
-                      duration: 3.2 + idx * 0.25,
-                      delay: idx * 0.2,
-                      repeat: Infinity,
-                      ease: 'easeInOut',
-                    }}
-                    style={{
-                      rotate: ['-5deg', '4deg', '-4deg', '5deg'][idx],
-                    }}
-                    className="relative w-16 rounded border border-pink-100/80 bg-[#fffdf9] p-1 pb-2.5 shadow-[0_10px_20px_rgba(10,2,18,0.5)]"
-                  >
-                    <img
-                      src={photo.src}
-                      alt=""
-                      className="aspect-[5/6] w-full rounded-[2px] object-cover"
-                    />
-                  </motion.div>
-                ))}
-              </div>
+                <GiftBoxIllustration
+                  colorScheme="gold"
+                  isOpen={boxOpened}
+                  size="lg"
+                  showTag
+                />
+              </motion.button>
+
+              <button
+                type="button"
+                onClick={handleOpenSurprise}
+                className="cta-glow-btn mt-6 cursor-pointer rounded-full px-8 py-4 text-sm font-bold tracking-wider text-white uppercase sm:text-base"
+              >
+                {PAGE_8_CONTENT.ctaLabel}
+              </button>
             </div>
           </Tilt3DCard>
         </>
