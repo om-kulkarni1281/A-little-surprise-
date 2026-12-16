@@ -2,6 +2,12 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { AnimatePresence, motion } from 'framer-motion';
 import { MusicControl } from '../components/MusicControl';
+import {
+  CuteTeddyIllustration,
+  FairyLightsGarland,
+  RoseAccent,
+} from '../components/RomanticDecorations';
+import { GiftBoxIllustration } from '../components/GiftBoxIllustration';
 import { useJourney } from '../context/JourneyContext';
 import { PAGE_7_CONTENT, SITE_ASSETS } from '../data/content';
 
@@ -189,7 +195,10 @@ export const MakeAWish: React.FC = () => {
       </div>
 
       {/* Celebration Stage */}
-      <div className="glass-card relative flex w-full flex-col items-center rounded-3xl px-6 py-8 sm:px-10">
+      <div className="glass-card relative flex w-full flex-col items-center overflow-hidden rounded-3xl px-6 pb-8 pt-3 sm:px-10">
+        {/* Top Fairy Lights */}
+        <FairyLightsGarland className="mb-1 h-8 w-full" />
+
         {/* Page 7 Audio Controls */}
         <div className="mb-3 flex w-full justify-end">
           <MusicControl
@@ -203,10 +212,11 @@ export const MakeAWish: React.FC = () => {
         </div>
 
         {/* Decorative Surroundings + Cake */}
-        <div className="relative flex w-full items-end justify-center gap-3 sm:gap-6">
-          <span className="mb-2 text-3xl sm:text-4xl" aria-hidden="true">
-            🧸
-          </span>
+        <div className="relative flex w-full items-end justify-center gap-2 sm:gap-5">
+          <div className="flex flex-col items-center">
+            <RoseAccent className="h-9 w-9 sm:h-11 sm:w-11" />
+            <CuteTeddyIllustration className="h-16 w-16 sm:h-20 sm:w-20" />
+          </div>
 
           {/* Layered Birthday Cake with 1 Lit Candle */}
           <div className="relative flex flex-col items-center pt-10">
@@ -235,9 +245,10 @@ export const MakeAWish: React.FC = () => {
             <div className="h-3 w-48 rounded-full bg-pink-100/80 shadow-md sm:w-56" />
           </div>
 
-          <span className="mb-2 text-3xl sm:text-4xl" aria-hidden="true">
-            🎁
-          </span>
+          <div className="flex flex-col items-center">
+            <RoseAccent className="h-9 w-9 sm:h-11 sm:w-11" />
+            <GiftBoxIllustration colorScheme="rose" size="sm" className="!h-16 !w-16 sm:!h-20 sm:!w-20" />
+          </div>
         </div>
 
         {/* Wish Revealed Message */}

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { RotateCcw, Sparkles } from 'lucide-react';
+import { RoseAccent } from '../components/RomanticDecorations';
 import { useJourney } from '../context/JourneyContext';
 import { PAGE_4_CONTENT, PAGE_6_CONTENT } from '../data/content';
 
@@ -249,7 +250,7 @@ export const SpecialMessage: React.FC = () => {
             {/* Cream Paper Texture Letter Card (scrollable if long on mobile) */}
             <div className="relative max-h-[62dvh] overflow-y-auto rounded-3xl border-2 border-pink-200/80 bg-gradient-to-br from-[#fffaf5] via-[#fff3f5] to-[#ffeaf1] p-6 text-rose-950 shadow-[0_24px_55px_rgba(12,2,20,0.58),0_0_30px_rgba(251,207,232,0.22)] sm:p-9 md:col-span-8">
               <div className="mb-4 flex items-center justify-between border-b border-rose-200/75 pb-3">
-                <span className="text-xl" aria-hidden="true">🌸</span>
+                <RoseAccent className="h-8 w-8" />
                 <span className="font-handwritten text-2xl font-bold text-rose-600">
                   My Special Letter
                 </span>

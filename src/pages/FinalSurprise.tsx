@@ -3,6 +3,11 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { RotateCcw } from 'lucide-react';
 import { GiftBoxIllustration } from '../components/GiftBoxIllustration';
 import { Modal } from '../components/Modal';
+import {
+  CuteTeddyIllustration,
+  FairyLightsGarland,
+  RoseAccent,
+} from '../components/RomanticDecorations';
 import { useJourney } from '../context/JourneyContext';
 import { PAGE_4_CONTENT, PAGE_8_CONTENT } from '../data/content';
 
@@ -43,13 +48,15 @@ export const FinalSurprise: React.FC = () => {
           </div>
 
           {/* Centralized Interactive Gift Stage */}
-          <div className="glass-card relative flex w-full max-w-2xl flex-col items-center overflow-hidden rounded-3xl px-6 py-10 sm:px-10">
-            {/* Decorative Floating Polaroids around the Box (Desktop) */}
+          <div className="glass-card relative flex w-full max-w-2xl flex-col items-center overflow-hidden rounded-3xl px-6 pb-10 pt-3 sm:px-10">
+            <FairyLightsGarland className="mb-2 h-8 w-full" />
+
+            {/* Decorative Floating Polaroids around the Box */}
             <div className="pointer-events-none hidden sm:block" aria-hidden="true">
               {floatingPhotos.map((photo, idx) => {
                 const posClasses = [
-                  'left-5 top-6 -rotate-12',
-                  'right-5 top-6 rotate-12',
+                  'left-5 top-10 -rotate-12',
+                  'right-5 top-10 rotate-12',
                   'left-6 bottom-6 rotate-6',
                   'right-6 bottom-6 -rotate-6',
                 ][idx];
@@ -68,10 +75,10 @@ export const FinalSurprise: React.FC = () => {
               })}
             </div>
 
-            <div className="mb-3 flex items-center gap-4 text-3xl" aria-hidden="true">
-              <span>🌹</span>
-              <span>🧸</span>
-              <span>✨</span>
+            <div className="mb-2 flex items-center gap-4" aria-hidden="true">
+              <RoseAccent className="h-10 w-10 sm:h-12 sm:w-12" />
+              <CuteTeddyIllustration className="h-16 w-16 sm:h-20 sm:w-20" />
+              <RoseAccent className="h-10 w-10 sm:h-12 sm:w-12" />
             </div>
 
             <motion.button
