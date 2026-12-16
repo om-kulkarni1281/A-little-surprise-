@@ -35,6 +35,7 @@ export interface QuizQuestion {
 export const SITE_ASSETS = {
   background: '/assets/images/birthday-background.jpg',
   birthdayAudio: '/assets/audio/happy-birthday.wav',
+  birthdayCake: '/assets/images/birthday-cake.png',
   handwrittenLetter: '/assets/images/handwritten-letter.jpg',
 };
 

@@ -218,31 +218,31 @@ export const MakeAWish: React.FC = () => {
             <CuteTeddyIllustration className="h-16 w-16 sm:h-20 sm:w-20" />
           </div>
 
-          {/* Layered Birthday Cake with 1 Lit Candle */}
-          <div className="relative flex flex-col items-center pt-10">
-            <div className="relative flex flex-col items-center">
+          {/* Photorealistic Birthday Cake with Interactive Candle Flame */}
+          <div className="relative flex flex-col items-center pt-7">
+            <div className="relative inline-block w-48 sm:w-60">
               {!candleBlown ? (
                 <div
-                  className="candle-flame absolute -top-8 left-1/2 h-7 w-4 rounded-full bg-gradient-to-t from-amber-500 via-yellow-300 to-white shadow-[0_0_18px_rgba(251,191,36,0.95)]"
+                  style={{ left: '47.2%', top: '2.1%' }}
+                  className="candle-flame absolute -translate-y-[92%] h-7 w-4 rounded-full bg-gradient-to-t from-amber-500 via-yellow-300 to-white shadow-[0_0_20px_rgba(251,191,36,0.95)]"
                   aria-label="Lit candle flame"
                 />
               ) : (
-                <div className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2">
-                  <span className="smoke-wisp inline-block text-lg text-pink-100/70">
+                <div
+                  style={{ left: '47.2%', top: '2.1%' }}
+                  className="pointer-events-none absolute -translate-x-1/2 -translate-y-full"
+                >
+                  <span className="smoke-wisp inline-block text-lg text-pink-100/80">
                     💨
                   </span>
                 </div>
               )}
-              <div className="h-10 w-3 rounded-t-sm bg-gradient-to-b from-pink-200 to-rose-400 shadow-sm" />
+              <img
+                src={SITE_ASSETS.birthdayCake}
+                alt="Pink and white birthday cake with candle"
+                className="block h-auto w-full select-none object-contain drop-shadow-[0_18px_32px_rgba(10,2,18,0.55)]"
+              />
             </div>
-
-            <div className="h-10 w-28 rounded-t-2xl border-b-4 border-pink-200/70 bg-gradient-to-r from-rose-400 via-pink-400 to-rose-400 shadow-md sm:w-32" />
-            <div className="flex h-14 w-40 items-center justify-center rounded-t-xl rounded-b-lg border-b-4 border-amber-200/70 bg-gradient-to-r from-purple-700 via-pink-600 to-purple-700 shadow-xl sm:w-48">
-              <span className="text-xs font-bold tracking-widest text-amber-200 uppercase">
-                Happy Birthday
-              </span>
-            </div>
-            <div className="h-3 w-48 rounded-full bg-pink-100/80 shadow-md sm:w-56" />
           </div>
 
           <div className="flex flex-col items-center">
