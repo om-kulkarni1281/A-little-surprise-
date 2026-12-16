@@ -86,7 +86,7 @@ describe('Birthday Surprise 8-Page Journey', () => {
     expect(screen.queryByRole('progressbar', { name: /Love quiz progress/i })).not.toBeInTheDocument();
 
     // Open lightbox on first photo
-    fireEvent.click(screen.getByAltText(/The smile that always brightens my whole day/i));
+    fireEvent.click(screen.getByAltText(/That smile & the little flower in your hair/i));
     expect(screen.getByText('1 / 7')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Next memory/i }));
     expect(screen.getByText('2 / 7')).toBeInTheDocument();

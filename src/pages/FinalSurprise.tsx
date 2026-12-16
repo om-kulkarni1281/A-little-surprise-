@@ -10,7 +10,7 @@ import {
   RoseAccent,
 } from '../components/RomanticDecorations';
 import { useJourney } from '../context/JourneyContext';
-import { PAGE_4_CONTENT, PAGE_8_CONTENT } from '../data/content';
+import { PAGE_8_CONTENT } from '../data/content';
 
 type RevealStep = 0 | 1 | 2 | 3;
 
@@ -23,7 +23,7 @@ export const FinalSurprise: React.FC = () => {
     caption: string;
   } | null>(null);
 
-  const floatingPhotos = PAGE_4_CONTENT.photos.slice(0, 4);
+  const floatingPhotos = PAGE_8_CONTENT.floatingPhotos;
 
   const handleOpenSurprise = () => {
     setBoxOpened(true);
@@ -192,7 +192,7 @@ export const FinalSurprise: React.FC = () => {
         maxWidthClass="max-w-2xl"
       >
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {PAGE_4_CONTENT.photos.map((photo) => (
+          {PAGE_8_CONTENT.galleryPhotos.map((photo) => (
             <button
               key={photo.id}
               type="button"
