@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ChevronDown, Sparkles } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { PhotoLightbox } from '../components/PhotoLightbox';
 import { Tilt3DCard } from '../components/Tilt3DCard';
 import { useJourney } from '../context/JourneyContext';
@@ -44,39 +44,34 @@ export const OurMemories: React.FC = () => {
       aria-label="Our Memory Lane"
       className="mx-auto flex w-full max-w-5xl flex-col items-center"
     >
-      {/* Full-Screen Cinematic Introduction */}
+      {/* Compact Cinematic Introduction */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.65, ease: 'easeOut' }}
-        className="flex min-h-[72dvh] w-full flex-col items-center justify-center px-2 text-center"
+        transition={{ duration: 0.55, ease: 'easeOut' }}
+        className="flex w-full flex-col items-center px-2 pt-1 pb-5 text-center sm:pt-2 sm:pb-7"
       >
-        <span className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-pink-300/30 bg-pink-500/15 px-4 py-1 text-xs font-semibold tracking-widest text-pink-200 uppercase">
-          <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-          {PAGE_4_CONTENT.heading}
-        </span>
-
-        <h1 className="font-handwritten glow-pink-text max-w-3xl text-4xl leading-tight font-bold text-cream sm:text-6xl">
+        <h1 className="font-handwritten glow-pink-text max-w-3xl text-4xl leading-tight font-bold text-cream sm:text-5xl lg:text-6xl">
           {PAGE_4_CONTENT.introQuote}
         </h1>
 
-        <p className="font-serif-romantic mt-4 max-w-md text-lg text-pink-100/90 italic sm:text-xl">
+        <p className="font-serif-romantic mt-2.5 max-w-md text-lg text-pink-100/90 italic sm:text-xl">
           {PAGE_4_CONTENT.subtitle}
         </p>
 
         <motion.div
-          animate={prefersReducedMotion ? undefined : { y: [0, 8, 0] }}
+          animate={prefersReducedMotion ? undefined : { y: [0, 6, 0] }}
           transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-          className="mt-10 flex h-10 w-10 items-center justify-center rounded-full border border-pink-200/30 bg-white/10 text-pink-100"
+          className="mt-4 flex h-9 w-9 items-center justify-center rounded-full border border-pink-200/30 bg-white/10 text-pink-100"
           aria-hidden="true"
         >
-          <ChevronDown className="h-5 w-5" />
+          <ChevronDown className="h-4 w-4" />
         </motion.div>
       </motion.div>
 
       {/* Subtle Sticky Journey Progress Indicator */}
       <div
-        className="glass-pill sticky top-4 z-20 mb-8 inline-flex items-center gap-3 rounded-full px-4 py-2"
+        className="glass-pill sticky top-4 z-20 mb-6 inline-flex items-center gap-3 rounded-full px-4 py-2"
         aria-label={`Memory ${activeChapter + 1} of ${photos.length}`}
       >
         <span className="text-xs font-bold tracking-wider text-amber-200">
