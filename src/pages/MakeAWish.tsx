@@ -17,14 +17,20 @@ interface FallingPetal {
   delay: number;
   duration: number;
   rotate: number;
+  rotateX: number;
+  rotateY: number;
+  scale: number;
 }
 
-const PETALS: FallingPetal[] = Array.from({ length: 18 }, (_, i) => ({
+const PETALS: FallingPetal[] = Array.from({ length: 22 }, (_, i) => ({
   id: i,
-  left: `${5 + ((i * 5.2) % 90)}%`,
-  delay: (i % 6) * 0.18,
-  duration: 3.2 + (i % 4) * 0.65,
-  rotate: (i % 2 === 0 ? 1 : -1) * (120 + i * 18),
+  left: `${4 + ((i * 4.4) % 92)}%`,
+  delay: (i % 6) * 0.16,
+  duration: 3.1 + (i % 4) * 0.6,
+  rotate: (i % 2 === 0 ? 1 : -1) * (140 + i * 20),
+  rotateX: (i % 2 === 0 ? 1 : -1) * (240 + i * 25),
+  rotateY: (i % 3 === 0 ? 1 : -1) * (180 + i * 30),
+  scale: 0.72 + (i % 4) * 0.2,
 }));
 
 export const MakeAWish: React.FC = () => {
@@ -141,29 +147,39 @@ export const MakeAWish: React.FC = () => {
       aria-label="Make a Wish"
       className="relative mx-auto flex w-full max-w-2xl flex-col items-center text-center"
     >
-      {/* Top-down Rose Petal Shower (triggered only on candle click) */}
+      {/* Top-down 3D Tumbling Rose Petal Shower (triggered only on candle click) */}
       <AnimatePresence>
         {showPetalShower && (
           <div
+            style={{ perspective: '900px' }}
             className="pointer-events-none fixed inset-0 z-40 overflow-hidden"
             aria-hidden="true"
           >
             {PETALS.map((petal) => (
               <motion.div
                 key={petal.id}
-                initial={{ y: '-8vh', opacity: 0, rotate: 0 }}
+                initial={{
+                  y: '-8vh',
+                  opacity: 0,
+                  rotate: 0,
+                  rotateX: 0,
+                  rotateY: 0,
+                  scale: petal.scale,
+                }}
                 animate={{
                   y: '108vh',
                   opacity: [0, 1, 1, 0],
                   rotate: petal.rotate,
-                  x: [0, petal.id % 2 === 0 ? 28 : -28, 0],
+                  rotateX: petal.rotateX,
+                  rotateY: petal.rotateY,
+                  x: [0, petal.id % 2 === 0 ? 32 : -32, 0],
                 }}
                 transition={{
                   duration: petal.duration,
                   delay: petal.delay,
                   ease: 'easeIn',
                 }}
-                style={{ left: petal.left }}
+                style={{ left: petal.left, transformStyle: 'preserve-3d' }}
                 className="absolute top-0 text-xl sm:text-2xl"
               >
                 🌹
