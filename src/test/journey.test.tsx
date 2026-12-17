@@ -212,6 +212,15 @@ describe('Birthday Surprise 8-Page Journey', () => {
       expect(screen.queryByText(/A Letter From My Heart/i)).not.toBeInTheDocument();
     });
     expect(screen.queryByText(/A Special Video For You/i)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Next Surprise →/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Our Little Constellation/i)).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Star: Silly Moments/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/Laughing together over silly jokes/i)).toBeInTheDocument();
+    });
     fireEvent.click(screen.getByRole('button', { name: /Final Wish →/i }));
 
     await waitFor(() => {

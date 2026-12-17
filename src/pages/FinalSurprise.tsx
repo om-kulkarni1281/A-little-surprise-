@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { RotateCcw } from 'lucide-react';
 import { GiftBoxIllustration } from '../components/GiftBoxIllustration';
+import { MemoryConstellation } from '../components/MemoryConstellation';
 import { Modal } from '../components/Modal';
 import { PhotoLightbox } from '../components/PhotoLightbox';
 import { Tilt3DCard } from '../components/Tilt3DCard';
@@ -13,7 +14,7 @@ import {
 import { useJourney } from '../context/JourneyContext';
 import { PAGE_8_CONTENT, SITE_ASSETS } from '../data/content';
 
-type RevealStep = 0 | 1 | 2 | 3;
+type RevealStep = 0 | 1 | 2 | 3 | 4;
 
 export const FinalSurprise: React.FC = () => {
   const { resetJourney, goToPage } = useJourney();
@@ -33,7 +34,7 @@ export const FinalSurprise: React.FC = () => {
       aria-label="Final Birthday Surprise"
       className="mx-auto flex w-full max-w-4xl flex-col items-center text-center"
     >
-      {revealStep < 3 ? (
+      {revealStep < 4 ? (
         <>
           <div className="mb-6">
             <h1 className="font-handwritten glow-pink-text text-4xl font-bold text-cream sm:text-5xl">
@@ -214,6 +215,24 @@ export const FinalSurprise: React.FC = () => {
               setGalleryIndex(null);
               setRevealStep(3);
             }}
+            className="cta-glow-btn cursor-pointer rounded-full px-7 py-2.5 text-sm font-bold text-white"
+          >
+            Next Surprise →
+          </button>
+        </div>
+      </Modal>
+
+      <Modal
+        isOpen={revealStep === 3}
+        onClose={() => setRevealStep(0)}
+        title={PAGE_8_CONTENT.constellationTitle}
+        maxWidthClass="max-w-xl"
+      >
+        <MemoryConstellation />
+        <div className="mt-6 flex justify-end">
+          <button
+            type="button"
+            onClick={() => setRevealStep(4)}
             className="cta-glow-btn cursor-pointer rounded-full px-7 py-2.5 text-sm font-bold text-white"
           >
             Final Wish →

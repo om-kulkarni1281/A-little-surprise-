@@ -240,6 +240,51 @@ export const PAGE_8_CONTENT = {
     'I hope this little journey made you smile as brightly as you make me smile every single day. ❤️',
   ],
   step2Title: 'Our Little Gallery 📸',
+  constellationTitle: 'Our Little Constellation ✨',
+  constellationStars: [
+    {
+      id: 'star-1',
+      x: 18,
+      y: 34,
+      label: 'Your Smile',
+      note: 'The way your smile instantly makes even the longest day feel light and warm. ✨',
+    },
+    {
+      id: 'star-2',
+      x: 36,
+      y: 20,
+      label: 'Little Talks',
+      note: 'Our random late-night conversations that somehow turn into my favourite memories. 🌙',
+    },
+    {
+      id: 'star-3',
+      x: 54,
+      y: 42,
+      label: 'Your Care',
+      note: 'How deeply you care about the smallest details and always check in on me. 💗',
+    },
+    {
+      id: 'star-4',
+      x: 70,
+      y: 22,
+      label: 'Silly Moments',
+      note: 'Laughing together over silly jokes when nobody else would even get it. 🤭',
+    },
+    {
+      id: 'star-5',
+      x: 84,
+      y: 48,
+      label: 'Holding Hands',
+      note: 'That quiet peace I feel every single time our fingers intertwine. 🤝❤️',
+    },
+    {
+      id: 'star-6',
+      x: 48,
+      y: 74,
+      label: 'Just You',
+      note: 'Never having to pretend — you are truly special just the way you are. 🌸',
+    },
+  ],
   galleryPhotos: [
     {
       id: 'gal-1',
