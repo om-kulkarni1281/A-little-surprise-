@@ -35,8 +35,22 @@ describe('Birthday Surprise 8-Page Journey', () => {
   it('navigates sequentially through all 8 pages and completes all key interactions', async () => {
     render(<App />);
 
+    // SECRET ENTRANCE: Unlock with 1712
+    expect(screen.getByText(/A Little Secret Before We Begin/i)).toBeInTheDocument();
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole('button', { name: 'Digit 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Digit 7' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Digit 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Digit 2' }));
+    act(() => {
+      vi.advanceTimersByTime(650);
+    });
+    vi.useRealTimers();
+
     // PAGE 1: Birthday Welcome (no heart indicator)
-    expect(screen.getByText(/Happy Birthday, My Love!/i)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText(/Happy Birthday, My Love!/i)).toBeInTheDocument();
+    });
     expect(screen.queryByRole('progressbar', { name: /Love quiz progress/i })).not.toBeInTheDocument();
     const bgLayer = document.querySelector('.romantic-bg-layer');
     expect(bgLayer).toBeInTheDocument();
@@ -246,7 +260,7 @@ describe('Birthday Surprise 8-Page Journey', () => {
       expect(screen.getByText(/Make a Wish\.\.\./i)).toBeInTheDocument();
     });
 
-    // Invalid route redirects to #/welcome
+    // Invalid route redirects to #/welcome (already unlocked from prior navigation)
     act(() => {
       window.location.hash = '#/non-existent-page';
       window.dispatchEvent(new HashChangeEvent('hashchange'));

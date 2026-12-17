@@ -1,6 +1,7 @@
 import React from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { RomanticLayout } from './components/RomanticLayout';
+import { SecretEntrance } from './components/SecretEntrance';
 import { JourneyProvider, useJourney } from './context/JourneyContext';
 import { BirthdayWelcome } from './pages/BirthdayWelcome';
 import { ChooseGift } from './pages/ChooseGift';
@@ -12,9 +13,12 @@ import { OurMemories } from './pages/OurMemories';
 import { SpecialMessage } from './pages/SpecialMessage';
 
 const PageRouter: React.FC = () => {
-  const { currentPage } = useJourney();
+  const { entranceUnlocked, currentPage } = useJourney();
 
   const renderPage = () => {
+    if (!entranceUnlocked && currentPage === 1) {
+      return <SecretEntrance />;
+    }
     switch (currentPage) {
       case 1:
         return <BirthdayWelcome />;
@@ -40,7 +44,7 @@ const PageRouter: React.FC = () => {
       <div style={{ perspective: '1200px' }} className="w-full">
         <AnimatePresence mode="wait">
           <motion.div
-            key={currentPage}
+            key={entranceUnlocked ? currentPage : 'secret-entrance'}
             initial={{ opacity: 0, y: 18, scale: 0.97, rotateX: 4 }}
             animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
             exit={{ opacity: 0, y: -14, scale: 0.98, rotateX: -3 }}

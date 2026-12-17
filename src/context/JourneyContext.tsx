@@ -31,6 +31,7 @@ const ROUTE_TO_PAGE: Record<string, PageNumber> = {
 };
 
 interface PersistedState {
+  entranceUnlocked: boolean;
   currentPage: PageNumber;
   maxReachedPage: PageNumber;
   openedGiftIds: string[];
@@ -43,6 +44,7 @@ interface PersistedState {
 const STORAGE_KEY = 'birthday-surprise-journey-v1';
 
 const DEFAULT_STATE: PersistedState = {
+  entranceUnlocked: false,
   currentPage: 1,
   maxReachedPage: 1,
   openedGiftIds: [],
@@ -74,6 +76,7 @@ function loadInitialState(): PersistedState {
     if (page) {
       return {
         ...parsed,
+        entranceUnlocked: page > 1 ? true : parsed.entranceUnlocked,
         currentPage: page,
         maxReachedPage: page > parsed.maxReachedPage ? page : parsed.maxReachedPage,
       };
@@ -85,6 +88,7 @@ function loadInitialState(): PersistedState {
 }
 
 interface JourneyContextValue extends PersistedState {
+  unlockEntrance: () => void;
   goToPage: (page: PageNumber) => void;
   goBack: () => void;
   markGiftOpened: (giftId: string) => void;
@@ -145,6 +149,10 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
+  const unlockEntrance = useCallback(() => {
+    setState((prev) => ({ ...prev, entranceUnlocked: true }));
+  }, []);
+
   const goToPage = useCallback((page: PageNumber) => {
     setState((prev) => ({
       ...prev,
@@ -203,6 +211,7 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({
     <JourneyContext.Provider
       value={{
         ...state,
+        unlockEntrance,
         goToPage,
         goBack,
         markGiftOpened,
