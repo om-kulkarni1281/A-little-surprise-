@@ -66,9 +66,19 @@ function parseHashPage(): { page: PageNumber | null; isInvalid: boolean } {
   return { page: matched, isInvalid: matched === null };
 }
 
-function loadEntranceUnlocked(): boolean {
+function cleanupLegacyLocalStorage(): void {
   try {
-    return window.localStorage.getItem(ENTRANCE_UNLOCKED_KEY) === 'true';
+    window.localStorage.removeItem(ENTRANCE_UNLOCKED_KEY);
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadEntranceUnlocked(): boolean {
+  cleanupLegacyLocalStorage();
+  try {
+    return window.sessionStorage.getItem(ENTRANCE_UNLOCKED_KEY) === 'true';
   } catch {
     return false;
   }
@@ -77,9 +87,9 @@ function loadEntranceUnlocked(): boolean {
 function saveEntranceUnlocked(unlocked: boolean): void {
   try {
     if (unlocked) {
-      window.localStorage.setItem(ENTRANCE_UNLOCKED_KEY, 'true');
+      window.sessionStorage.setItem(ENTRANCE_UNLOCKED_KEY, 'true');
     } else {
-      window.localStorage.removeItem(ENTRANCE_UNLOCKED_KEY);
+      window.sessionStorage.removeItem(ENTRANCE_UNLOCKED_KEY);
     }
   } catch {
     // Ignore storage quota errors
@@ -89,7 +99,7 @@ function saveEntranceUnlocked(unlocked: boolean): void {
 function loadInitialState(): PersistedState {
   const entranceUnlocked = loadEntranceUnlocked();
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.sessionStorage.getItem(STORAGE_KEY);
     const parsed: PersistedState = raw
       ? { ...DEFAULT_STATE, ...JSON.parse(raw), entranceUnlocked }
       : { ...DEFAULT_STATE, entranceUnlocked };
@@ -134,7 +144,7 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({
   // Persist journey state
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       if (state.entranceUnlocked) {
         saveEntranceUnlocked(true);
       }

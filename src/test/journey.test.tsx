@@ -410,8 +410,14 @@ describe('Birthday Surprise 8-Page Journey', () => {
     expect(playSpy2).not.toHaveBeenCalled();
   }, 15000);
 
-  it('persists 2906 unlock across refresh, replay from Page 8, and re-locks only when storage is cleared', async () => {
+  it('persists 2906 unlock in sessionStorage across refresh, clears legacy localStorage, and locks on new session', async () => {
+    // Simulate legacy localStorage flag from prior builds -> must be ignored & cleaned up
+    window.localStorage.setItem('birthday-surprise-entrance-unlocked-v1', 'true');
+    window.localStorage.setItem('birthday-surprise-journey-v1', JSON.stringify({ entranceUnlocked: true }));
+
     const { unmount } = render(<App />);
+    expect(screen.getByText(/A Little Secret Before We Begin/i)).toBeInTheDocument();
+    expect(window.localStorage.getItem('birthday-surprise-entrance-unlocked-v1')).toBeNull();
 
     // Keypad Backspace & Clear + wrong digit order check
     fireEvent.click(screen.getByRole('button', { name: 'Digit 2' }));
@@ -444,9 +450,9 @@ describe('Birthday Surprise 8-Page Journey', () => {
     await waitFor(() => {
       expect(screen.getByText(/Happy Birthday, My Love!/i)).toBeInTheDocument();
     });
-    expect(window.localStorage.getItem('birthday-surprise-entrance-unlocked-v1')).toBe('true');
+    expect(sessionStorage.getItem('birthday-surprise-entrance-unlocked-v1')).toBe('true');
 
-    // Simulate browser refresh / reopen
+    // Simulate browser refresh within the same session -> stays unlocked
     unmount();
     const remounted = render(<App />);
     await waitFor(() => {
@@ -454,9 +460,9 @@ describe('Birthday Surprise 8-Page Journey', () => {
     });
     expect(screen.queryByText(/A Little Secret Before We Begin/i)).not.toBeInTheDocument();
 
-    // Clear storage -> entrance reappears and 2906 unlocks it
+    // Simulate closing browser and starting a new session (sessionStorage cleared) -> locked again
     remounted.unmount();
-    window.localStorage.clear();
+    sessionStorage.clear();
     render(<App />);
     expect(screen.getByText(/A Little Secret Before We Begin/i)).toBeInTheDocument();
   });
