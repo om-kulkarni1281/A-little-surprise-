@@ -7,8 +7,8 @@ import {
   FairyLightsGarland,
   RoseAccent,
 } from '../components/RomanticDecorations';
+import { BirthdayCake3D } from '../components/BirthdayCake3D';
 import { GiftBoxIllustration } from '../components/GiftBoxIllustration';
-import { Tilt3DCard } from '../components/Tilt3DCard';
 import { useJourney } from '../context/JourneyContext';
 import { PAGE_7_CONTENT, SITE_ASSETS } from '../data/content';
 
@@ -362,113 +362,49 @@ export const MakeAWish: React.FC = () => {
             />
           </motion.div>
 
-          {/* Center Hero: Photorealistic Cake on 3D Pedestal */}
-          <Tilt3DCard maxTilt={5} className="relative flex flex-col items-center pt-7">
-            <motion.div
-              initial={
-                prefersReducedMotion
-                  ? undefined
-                  : { opacity: 0, y: 24, scale: 0.92, rotateX: 8 }
-              }
-              animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
-              transition={{ duration: 0.65, ease: 'easeOut' }}
-              style={{ transformStyle: 'preserve-3d' }}
-              className="relative flex flex-col items-center"
-            >
-              {/* Golden Particle Burst on Blow */}
-              <AnimatePresence>
-                {showGoldenBurst && !prefersReducedMotion && (
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-1/3 left-1/2 z-30 -translate-x-1/2 -translate-y-1/2"
-                  >
-                    {GOLDEN_BURST_PARTICLES.map((p) => (
-                      <motion.span
-                        key={p.id}
-                        initial={{ x: 0, y: 0, opacity: 1, scale: 0.4 }}
-                        animate={{
-                          x: p.x,
-                          y: p.y,
-                          opacity: [1, 1, 0],
-                          scale: [0.4, p.scale, 0.2],
-                        }}
-                        exit={{ opacity: 0 }}
-                        transition={{
-                          duration: 1.25,
-                          delay: p.delay,
-                          ease: 'easeOut',
-                        }}
-                        className="absolute h-2.5 w-2.5 rounded-full bg-amber-200 shadow-[0_0_10px_rgba(251,191,36,0.95)]"
-                      />
-                    ))}
-                  </div>
-                )}
-              </AnimatePresence>
-
-              {/* Cake + Candle */}
-              <div className="relative inline-block w-52 sm:w-72">
-                <AnimatePresence mode="wait">
-                  {!candleBlown ? (
-                    <motion.div
-                      key="lit-flame"
-                      initial={{ opacity: 0, scale: 0.6 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.2, y: -6 }}
-                      transition={{ duration: 0.35 }}
-                      style={{ left: '47.2%', top: '2.1%' }}
-                      className="candle-flame absolute z-20 h-7 w-4 -translate-y-[92%] rounded-full bg-gradient-to-t from-amber-500 via-yellow-300 to-white shadow-[0_0_24px_rgba(251,191,36,0.98)]"
-                      aria-label="Lit candle flame"
+          {/* Center Hero: Real 3D Procedural Birthday Cake & Pedestal */}
+          <motion.div
+            initial={
+              prefersReducedMotion
+                ? undefined
+                : { opacity: 0, y: 20, scale: 0.94 }
+            }
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.65, ease: 'easeOut' }}
+            className="relative flex flex-col items-center"
+          >
+            {/* Golden Particle Burst on Blow */}
+            <AnimatePresence>
+              {showGoldenBurst && !prefersReducedMotion && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/3 left-1/2 z-30 -translate-x-1/2 -translate-y-1/2"
+                >
+                  {GOLDEN_BURST_PARTICLES.map((p) => (
+                    <motion.span
+                      key={p.id}
+                      initial={{ x: 0, y: 0, opacity: 1, scale: 0.4 }}
+                      animate={{
+                        x: p.x,
+                        y: p.y,
+                        opacity: [1, 1, 0],
+                        scale: [0.4, p.scale, 0.2],
+                      }}
+                      exit={{ opacity: 0 }}
+                      transition={{
+                        duration: 1.25,
+                        delay: p.delay,
+                        ease: 'easeOut',
+                      }}
+                      className="absolute h-2.5 w-2.5 rounded-full bg-amber-200 shadow-[0_0_10px_rgba(251,191,36,0.95)]"
                     />
-                  ) : (
-                    <div
-                      key="rising-smoke"
-                      style={{ left: '47.2%', top: '2.1%' }}
-                      className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full"
-                      aria-label="Candle smoke"
-                    >
-                      {[0, 1, 2].map((wisp) => (
-                        <motion.div
-                          key={wisp}
-                          initial={{ opacity: 0.8, y: 0, x: 0, scale: 0.6 }}
-                          animate={{
-                            opacity: [0.75, 0.45, 0],
-                            y: -36 - wisp * 14,
-                            x: wisp % 2 === 0 ? 10 : -10,
-                            scale: [0.6, 1.3, 1.8],
-                          }}
-                          transition={{
-                            duration: 1.8 + wisp * 0.35,
-                            delay: wisp * 0.2,
-                            ease: 'easeOut',
-                          }}
-                          className="absolute bottom-0 left-1/2 h-4 w-4 -translate-x-1/2 rounded-full bg-pink-100/55 blur-[3px]"
-                        />
-                      ))}
-                    </div>
-                  )}
-                </AnimatePresence>
+                  ))}
+                </div>
+              )}
+            </AnimatePresence>
 
-                <img
-                  src={SITE_ASSETS.birthdayCake}
-                  alt="Pink and white birthday cake with candle"
-                  className="relative z-10 block h-auto w-full select-none object-contain drop-shadow-[0_18px_28px_rgba(12,2,22,0.55)]"
-                />
-              </div>
-
-              {/* 3D Luxury Cake Pedestal */}
-              <div
-                aria-hidden="true"
-                className="relative -mt-3 flex flex-col items-center"
-              >
-                {/* Pedestal Platter Rim */}
-                <div className="h-5 w-48 rounded-[50%] border border-amber-200/55 bg-gradient-to-b from-amber-100/45 via-pink-200/30 to-purple-900/50 shadow-[0_8px_24px_rgba(251,191,36,0.22),inset_0_2px_6px_rgba(255,255,255,0.45)] backdrop-blur-sm sm:h-6 sm:w-64" />
-                {/* Pedestal Stem */}
-                <div className="-mt-1 h-5 w-10 bg-gradient-to-r from-amber-200/35 via-amber-100/65 to-amber-200/35 shadow-inner sm:h-6 sm:w-12" />
-                {/* Pedestal Base */}
-                <div className="-mt-1 h-3.5 w-28 rounded-[50%] border border-amber-200/45 bg-gradient-to-b from-amber-100/40 to-purple-950/60 shadow-[0_10px_22px_rgba(0,0,0,0.55)] sm:w-36" />
-              </div>
-            </motion.div>
-          </Tilt3DCard>
+            <BirthdayCake3D candleBlown={candleBlown} />
+          </motion.div>
 
           {/* Right Side: Rose + Gift Box */}
           <motion.div
