@@ -224,10 +224,17 @@ describe('Birthday Surprise 8-Page Journey', () => {
     const elPlaySpy = vi.spyOn(audioEl!, 'play').mockResolvedValue(undefined);
     const elPauseSpy = vi.spyOn(audioEl!, 'pause').mockImplementation(() => {});
 
-    fireEvent.click(screen.getByRole('button', { name: /Blow the Candle/i }));
+    const blowBtn = screen.getByRole('button', { name: /Blow the Candle/i });
+    expect(blowBtn).toBeEnabled();
+    expect(screen.getByText(/Lit candle flame/i)).toBeInTheDocument();
+
+    fireEvent.click(blowBtn);
     await waitFor(() => {
       expect(screen.getByText(/May all your wishes come true!/i)).toBeInTheDocument();
     });
+    expect(screen.getByText(/Candle smoke/i)).toBeInTheDocument();
+    expect(blowBtn).toBeDisabled();
+    fireEvent.click(blowBtn);
     expect(elPlaySpy).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole('button', { name: /Reveal Your Surprise →/i }));

@@ -3,8 +3,10 @@ import * as THREE from 'three';
 import { useReducedMotion } from 'framer-motion';
 import { SITE_ASSETS } from '../data/content';
 
+export type CandleState = 'lit' | 'blowing' | 'blown';
+
 interface BirthdayCake3DProps {
-  candleBlown: boolean;
+  candleState: CandleState;
 }
 
 interface SmokePuff {
@@ -51,17 +53,18 @@ function createFlameHaloTexture(): THREE.CanvasTexture {
   return new THREE.CanvasTexture(canvas);
 }
 
-export const BirthdayCake3D: React.FC<BirthdayCake3DProps> = ({ candleBlown }) => {
+export const BirthdayCake3D: React.FC<BirthdayCake3DProps> = ({ candleState }) => {
+  const isExtinguished = candleState !== 'lit';
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const candleBlownRef = useRef(candleBlown);
-  const prevBlownRef = useRef(candleBlown);
+  const candleBlownRef = useRef(isExtinguished);
+  const prevBlownRef = useRef(isExtinguished);
   const prefersReducedMotion = useReducedMotion();
   const reducedMotionRef = useRef(Boolean(prefersReducedMotion));
   const [webglUnsupported, setWebglUnsupported] = useState(false);
 
   useEffect(() => {
-    candleBlownRef.current = candleBlown;
-  }, [candleBlown]);
+    candleBlownRef.current = isExtinguished;
+  }, [isExtinguished]);
 
   useEffect(() => {
     reducedMotionRef.current = Boolean(prefersReducedMotion);
@@ -674,7 +677,7 @@ export const BirthdayCake3D: React.FC<BirthdayCake3DProps> = ({ candleBlown }) =
     return (
       <div className="relative flex flex-col items-center pt-5">
         <div className="relative inline-block w-48 sm:w-64">
-          {!candleBlown ? (
+          {!isExtinguished ? (
             <div
               style={{ left: '47.2%', top: '2.1%' }}
               className="candle-flame absolute z-20 h-7 w-4 -translate-y-[92%] rounded-full bg-gradient-to-t from-amber-500 via-yellow-300 to-white shadow-[0_0_20px_rgba(251,191,36,0.95)]"
@@ -696,6 +699,9 @@ export const BirthdayCake3D: React.FC<BirthdayCake3DProps> = ({ candleBlown }) =
             alt="Pink and white birthday cake with candle"
             className="relative z-10 block h-auto w-full select-none object-contain drop-shadow-[0_18px_28px_rgba(10,2,18,0.55)]"
           />
+          <span className="sr-only">
+            {isExtinguished ? 'Candle smoke' : 'Lit candle flame'}
+          </span>
         </div>
       </div>
     );
@@ -707,14 +713,14 @@ export const BirthdayCake3D: React.FC<BirthdayCake3DProps> = ({ candleBlown }) =
         ref={containerRef}
         role="img"
         aria-label={
-          candleBlown
+          isExtinguished
             ? '3D Birthday cake with extinguished candle and rising smoke'
             : '3D Birthday cake with lit candle flame'
         }
         className="h-64 w-64 sm:h-80 sm:w-80"
       />
       <span className="sr-only">
-        {candleBlown ? 'Candle smoke' : 'Lit candle flame'}
+        {isExtinguished ? 'Candle smoke' : 'Lit candle flame'}
       </span>
       <p className="mt-1 text-[11px] font-medium tracking-wide text-pink-100/65">
         Drag to rotate 3D cake ✨

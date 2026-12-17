@@ -7,7 +7,7 @@ import {
   FairyLightsGarland,
   RoseAccent,
 } from '../components/RomanticDecorations';
-import { BirthdayCake3D } from '../components/BirthdayCake3D';
+import { BirthdayCake3D, type CandleState } from '../components/BirthdayCake3D';
 import { GiftBoxIllustration } from '../components/GiftBoxIllustration';
 import { useJourney } from '../context/JourneyContext';
 import { PAGE_7_CONTENT, SITE_ASSETS } from '../data/content';
@@ -69,19 +69,26 @@ const GOLDEN_BURST_PARTICLES = Array.from({ length: 14 }, (_, i) => {
 });
 
 export const MakeAWish: React.FC = () => {
-  const { candleBlown, markCandleBlown, goToPage } = useJourney();
+  const { markCandleBlown, goToPage } = useJourney();
   const prefersReducedMotion = useReducedMotion();
+  const [candleState, setCandleState] = useState<CandleState>('lit');
   const [showPetalShower, setShowPetalShower] = useState(false);
   const [showGoldenBurst, setShowGoldenBurst] = useState(false);
 
   // Page 7-only audio state — plays automatically on Blow the Candle and stops on unmount
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const webAudioCtxRef = useRef<AudioContext | null>(null);
+  const blowTimerRef = useRef<number | null>(null);
+  const burstTimerRef = useRef<number | null>(null);
+  const petalTimerRef = useRef<number | null>(null);
   const [audioError, setAudioError] = useState<string | null>(null);
 
   useEffect(() => {
     const el = audioRef.current;
     return () => {
+      if (blowTimerRef.current !== null) window.clearTimeout(blowTimerRef.current);
+      if (burstTimerRef.current !== null) window.clearTimeout(burstTimerRef.current);
+      if (petalTimerRef.current !== null) window.clearTimeout(petalTimerRef.current);
       // Immediately stop and clean up audio when leaving Page 7
       if (el) {
         el.pause();
@@ -143,6 +150,7 @@ export const MakeAWish: React.FC = () => {
     const audio = audioRef.current;
     if (audio) {
       if (!audio.paused) return;
+      audio.currentTime = 0;
       const playPromise = audio.play();
       if (playPromise && typeof playPromise.catch === 'function') {
         playPromise.catch(() => {
@@ -159,7 +167,8 @@ export const MakeAWish: React.FC = () => {
   }, [playWebAudioFallback]);
 
   const handleBlowCandle = () => {
-    if (candleBlown) return;
+    if (candleState !== 'lit') return;
+    setCandleState('blowing');
     markCandleBlown();
     setShowPetalShower(true);
     setShowGoldenBurst(true);
@@ -176,14 +185,20 @@ export const MakeAWish: React.FC = () => {
       // Ignore canvas-confetti errors in non-canvas test environments
     }
 
-    window.setTimeout(() => {
+    blowTimerRef.current = window.setTimeout(() => {
+      setCandleState('blown');
+    }, 450);
+
+    burstTimerRef.current = window.setTimeout(() => {
       setShowGoldenBurst(false);
     }, 1800);
 
-    window.setTimeout(() => {
+    petalTimerRef.current = window.setTimeout(() => {
       setShowPetalShower(false);
     }, 5000);
   };
+
+  const isExtinguished = candleState !== 'lit';
 
   return (
     <section
@@ -265,7 +280,7 @@ export const MakeAWish: React.FC = () => {
           animate={
             prefersReducedMotion
               ? undefined
-              : candleBlown
+              : isExtinguished
                 ? { scale: [1, 1.12, 1.05], opacity: [0.65, 0.9, 0.75] }
                 : { scale: [1, 1.06, 1], opacity: [0.55, 0.75, 0.55] }
           }
@@ -404,7 +419,7 @@ export const MakeAWish: React.FC = () => {
               )}
             </AnimatePresence>
 
-            <BirthdayCake3D candleBlown={candleBlown} />
+            <BirthdayCake3D candleState={candleState} />
           </motion.div>
 
           {/* Right Side: Rose + Gift Box */}
@@ -427,7 +442,7 @@ export const MakeAWish: React.FC = () => {
 
         {/* Wish Revealed Celebration Message */}
         <AnimatePresence>
-          {candleBlown && (
+          {isExtinguished && (
             <motion.div
               initial={
                 prefersReducedMotion
@@ -449,16 +464,16 @@ export const MakeAWish: React.FC = () => {
         <div className="relative z-10 mt-7 flex flex-col items-center gap-4 sm:flex-row">
           <motion.button
             type="button"
-            disabled={candleBlown}
+            disabled={isExtinguished}
             whileHover={
-              prefersReducedMotion || candleBlown ? undefined : { y: -2, scale: 1.03 }
+              prefersReducedMotion || isExtinguished ? undefined : { y: -2, scale: 1.03 }
             }
             whileTap={
-              prefersReducedMotion || candleBlown ? undefined : { scale: 0.97 }
+              prefersReducedMotion || isExtinguished ? undefined : { scale: 0.97 }
             }
             onClick={handleBlowCandle}
             className={`cta-glow-btn rounded-full px-7 py-3.5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(236,72,153,0.4)] sm:text-base ${
-              candleBlown ? 'cursor-default opacity-60' : 'cursor-pointer'
+              isExtinguished ? 'cursor-default opacity-60' : 'cursor-pointer'
             }`}
           >
             {PAGE_7_CONTENT.blowButtonLabel}
