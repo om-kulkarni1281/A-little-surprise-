@@ -136,15 +136,16 @@ export const SpecialMessage: React.FC = () => {
               </div>
             )}
 
-            {/* 3D Cream-Pink Envelope */}
-            <button
-              type="button"
-              onClick={startOpeningSequence}
-              disabled={stage !== 'sealed'}
-              aria-label="Open love letter envelope"
-              className="group relative w-full max-w-[330px] cursor-pointer focus-visible:outline-2 focus-visible:outline-pink-300 disabled:cursor-default sm:max-w-[370px]"
-              style={{ perspective: '1000px' }}
-            >
+            {/* 3D Cream-Pink Envelope with Interactive Tilt */}
+            <Tilt3DCard maxTilt={5} className="w-full max-w-[330px] sm:max-w-[370px]">
+              <button
+                type="button"
+                onClick={startOpeningSequence}
+                disabled={stage !== 'sealed'}
+                aria-label="Open love letter envelope"
+                className="group relative w-full cursor-pointer focus-visible:outline-2 focus-visible:outline-pink-300 disabled:cursor-default"
+                style={{ perspective: '1000px' }}
+              >
               <div className="relative h-52 w-full rounded-2xl border border-pink-200/70 bg-gradient-to-b from-[#fff5f7] to-[#ffe4ec] shadow-[0_22px_50px_rgba(12,2,20,0.55),0_0_24px_rgba(236,72,153,0.28)] sm:h-56">
                 {/* Inner Envelope Lining */}
                 <div className="absolute inset-x-3 top-2 h-24 rounded-t-xl bg-gradient-to-b from-rose-200/70 to-pink-100/50" />
@@ -242,7 +243,8 @@ export const SpecialMessage: React.FC = () => {
                   ) : null}
                 </AnimatePresence>
               </div>
-            </button>
+              </button>
+            </Tilt3DCard>
 
             {/* Read My Letter CTA */}
             <button
@@ -268,25 +270,42 @@ export const SpecialMessage: React.FC = () => {
             transition={{ duration: 0.6, ease: 'easeOut' }}
             className="grid w-full grid-cols-1 items-center gap-8 md:grid-cols-12"
           >
-            <div className="mx-auto w-full max-w-xl md:col-span-8">
-              <Tilt3DCard maxTilt={4} className="w-full">
-                <button
-                  type="button"
-                  onClick={() => setIsZoomed(true)}
-                  aria-label="Zoom handwritten letter"
-                  className="group relative w-full cursor-zoom-in overflow-hidden rounded-xl shadow-[0_24px_60px_rgba(10,2,18,0.68),0_0_28px_rgba(251,207,232,0.18)] transition hover:scale-[1.01] focus-visible:outline-2 focus-visible:outline-pink-300"
-                >
-                  <img
-                    src={SITE_ASSETS.handwrittenLetter}
-                    alt="Handwritten birthday letter"
-                    className="block h-auto w-full object-contain"
-                  />
-                  <span className="glass-pill absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-pink-100 opacity-90 transition group-hover:opacity-100">
-                    <ZoomIn className="h-3.5 w-3.5 text-amber-200" />
-                    Tap to zoom
-                  </span>
-                </button>
-              </Tilt3DCard>
+            <div
+              style={{ perspective: '1200px' }}
+              className="mx-auto w-full max-w-xl md:col-span-8"
+            >
+              <motion.div
+                initial={
+                  prefersReducedMotion
+                    ? { opacity: 1 }
+                    : { opacity: 0, y: 32, scale: 0.9, rotateX: -68 }
+                }
+                animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
+                transition={{ type: 'spring', stiffness: 165, damping: 20 }}
+                style={{
+                  transformOrigin: 'top center',
+                  transformStyle: 'preserve-3d',
+                }}
+              >
+                <Tilt3DCard maxTilt={4} className="w-full">
+                  <button
+                    type="button"
+                    onClick={() => setIsZoomed(true)}
+                    aria-label="Zoom handwritten letter"
+                    className="group relative w-full cursor-zoom-in overflow-hidden rounded-xl shadow-[0_24px_60px_rgba(10,2,18,0.68),0_0_28px_rgba(251,207,232,0.18)] transition hover:scale-[1.01] focus-visible:outline-2 focus-visible:outline-pink-300"
+                  >
+                    <img
+                      src={SITE_ASSETS.handwrittenLetter}
+                      alt="Handwritten birthday letter"
+                      className="block h-auto w-full object-contain"
+                    />
+                    <span className="glass-pill absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-pink-100 opacity-90 transition group-hover:opacity-100">
+                      <ZoomIn className="h-3.5 w-3.5 text-amber-200" />
+                      Tap to zoom
+                    </span>
+                  </button>
+                </Tilt3DCard>
+              </motion.div>
             </div>
 
             {/* Decorative Side Polaroid */}
