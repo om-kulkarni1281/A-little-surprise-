@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { RotateCcw } from 'lucide-react';
+import { Download, RotateCcw } from 'lucide-react';
 import { GiftBoxIllustration } from '../components/GiftBoxIllustration';
 import { MemoryConstellation } from '../components/MemoryConstellation';
 import { Modal } from '../components/Modal';
@@ -13,6 +13,7 @@ import {
 } from '../components/RomanticDecorations';
 import { useJourney } from '../context/JourneyContext';
 import { PAGE_8_CONTENT, SITE_ASSETS } from '../data/content';
+import { downloadDigitalKeepsake } from '../utils/keepsake';
 
 type RevealStep = 0 | 1 | 2 | 3 | 4;
 
@@ -21,6 +22,15 @@ export const FinalSurprise: React.FC = () => {
   const [boxOpened, setBoxOpened] = useState(false);
   const [revealStep, setRevealStep] = useState<RevealStep>(0);
   const [galleryIndex, setGalleryIndex] = useState<number | null>(null);
+  const [keepsakeSaved, setKeepsakeSaved] = useState(false);
+
+  const handleSaveKeepsake = async () => {
+    const ok = await downloadDigitalKeepsake();
+    if (ok) {
+      setKeepsakeSaved(true);
+      window.setTimeout(() => setKeepsakeSaved(false), 3000);
+    }
+  };
 
   const handleOpenSurprise = () => {
     setBoxOpened(true);
@@ -140,17 +150,28 @@ export const FinalSurprise: React.FC = () => {
               ))}
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                resetJourney();
-                goToPage(1);
-              }}
-              className="mt-10 inline-flex cursor-pointer items-center gap-2 rounded-full border border-pink-200/45 bg-black/35 px-6 py-2.5 text-xs font-semibold text-pink-100 backdrop-blur-sm transition hover:bg-black/50"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Replay Surprise
-            </button>
+            <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={handleSaveKeepsake}
+                className="cta-glow-btn inline-flex cursor-pointer items-center gap-2 rounded-full px-6 py-2.5 text-xs font-bold text-white sm:text-sm"
+              >
+                <Download className="h-3.5 w-3.5" />
+                {keepsakeSaved ? 'Keepsake Saved ✨' : 'Save Digital Keepsake 💌'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  resetJourney();
+                  goToPage(1);
+                }}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-pink-200/45 bg-black/35 px-6 py-2.5 text-xs font-semibold text-pink-100 backdrop-blur-sm transition hover:bg-black/50"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Replay Surprise
+              </button>
+            </div>
           </div>
         </motion.div>
       )}

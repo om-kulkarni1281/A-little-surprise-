@@ -250,6 +250,9 @@ describe('Birthday Surprise 8-Page Journey', () => {
     await waitFor(() => {
       expect(screen.getByText(/Happy Birthday, once again!/i)).toBeInTheDocument();
     });
+    expect(
+      screen.getByRole('button', { name: /Save Digital Keepsake/i })
+    ).toBeInTheDocument();
     expect(window.location.hash).toBe('#/birthday-surprise');
   }, 15000);
 
