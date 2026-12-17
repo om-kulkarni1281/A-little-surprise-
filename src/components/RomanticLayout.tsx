@@ -79,11 +79,7 @@ export const RomanticLayout: React.FC<RomanticLayoutProps> = ({ children }) => {
 
           {currentPage === 5 && <HeartProgress />}
 
-          <div className="flex min-w-[76px] items-center justify-end">
-            <span className="hidden text-[10px] font-semibold tracking-[0.22em] text-amber-200/75 uppercase sm:inline">
-              Ch. 0{currentPage} / 08
-            </span>
-          </div>
+          <div className="flex min-w-[76px] items-center justify-end" aria-hidden="true" />
         </header>
       )}
 
