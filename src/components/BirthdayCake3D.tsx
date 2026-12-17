@@ -34,6 +34,23 @@ function createShadowTexture(): THREE.CanvasTexture {
   return tex;
 }
 
+function createFlameHaloTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const grad = ctx.createRadialGradient(64, 64, 4, 64, 64, 60);
+    grad.addColorStop(0, 'rgba(255, 243, 176, 0.95)');
+    grad.addColorStop(0.28, 'rgba(251, 191, 36, 0.55)');
+    grad.addColorStop(0.6, 'rgba(249, 115, 22, 0.18)');
+    grad.addColorStop(1, 'rgba(249, 115, 22, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 128, 128);
+  }
+  return new THREE.CanvasTexture(canvas);
+}
+
 export const BirthdayCake3D: React.FC<BirthdayCake3DProps> = ({ candleBlown }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const candleBlownRef = useRef(candleBlown);
@@ -85,8 +102,8 @@ export const BirthdayCake3D: React.FC<BirthdayCake3DProps> = ({ candleBlown }) =
     const scene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 30);
-    camera.position.set(0, 1.45, 5.2);
-    camera.lookAt(0, 0.15, 0);
+    camera.position.set(0, 1.55, 5.55);
+    camera.lookAt(0, 0.18, 0);
 
     // Lighting
     const hemiLight = new THREE.HemisphereLight(0xffe4f2, 0x3b134e, 1.15);
@@ -393,52 +410,79 @@ export const BirthdayCake3D: React.FC<BirthdayCake3DProps> = ({ candleBlown }) =
 
     const wickMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x1f1624, roughness: 0.9 }));
     const wick = new THREE.Mesh(
-      trackGeo(new THREE.CylinderGeometry(0.008, 0.008, 0.07, 10)),
+      trackGeo(new THREE.CylinderGeometry(0.008, 0.008, 0.08, 10)),
       wickMat
     );
     wick.position.y = 1.51;
     cakeGroup.add(wick);
 
-    // Flame Group
+    // Flame Group attached to candle wick tip (y = 1.55)
     const flameGroup = new THREE.Group();
-    flameGroup.position.set(0, 1.59, 0);
+    flameGroup.position.set(0, 1.65, 0);
     cakeGroup.add(flameGroup);
 
-    const outerFlameMat = trackMat(
-      new THREE.MeshStandardMaterial({
-        color: 0xfbbf24,
-        emissive: 0xf59e0b,
-        emissiveIntensity: 1.7,
+    // Subtle Blue Flame Base
+    const blueBaseMat = trackMat(
+      new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
         transparent: true,
-        opacity: 0.92,
-        roughness: 0.2,
+        opacity: 0.85,
+      })
+    );
+    const blueBase = new THREE.Mesh(
+      trackGeo(new THREE.SphereGeometry(0.044, 14, 14)),
+      blueBaseMat
+    );
+    blueBase.scale.set(0.85, 0.95, 0.85);
+    blueBase.position.y = -0.065;
+    flameGroup.add(blueBase);
+
+    // Outer Warm Yellow-Orange Teardrop Flame
+    const outerFlameMat = trackMat(
+      new THREE.MeshBasicMaterial({
+        color: 0xff9f1c,
+        transparent: true,
+        opacity: 0.95,
       })
     );
     const outerFlame = new THREE.Mesh(
-      trackGeo(new THREE.SphereGeometry(0.055, 16, 16)),
+      trackGeo(new THREE.SphereGeometry(0.072, 16, 16)),
       outerFlameMat
     );
-    outerFlame.scale.set(0.72, 1.85, 0.72);
+    outerFlame.scale.set(0.78, 1.95, 0.78);
     flameGroup.add(outerFlame);
 
+    // Inner Bright White-Gold Core
     const innerFlameMat = trackMat(
-      new THREE.MeshStandardMaterial({
-        color: 0xffffff,
-        emissive: 0xfef3c7,
-        emissiveIntensity: 2.4,
-        roughness: 0.1,
+      new THREE.MeshBasicMaterial({
+        color: 0xfffbeb,
       })
     );
     const innerFlame = new THREE.Mesh(
-      trackGeo(new THREE.SphereGeometry(0.03, 12, 12)),
+      trackGeo(new THREE.SphereGeometry(0.04, 14, 14)),
       innerFlameMat
     );
-    innerFlame.scale.set(0.65, 1.4, 0.65);
-    innerFlame.position.y = -0.015;
+    innerFlame.scale.set(0.68, 1.55, 0.68);
+    innerFlame.position.y = -0.02;
     flameGroup.add(innerFlame);
 
-    const candleLight = new THREE.PointLight(0xffd166, 2.4, 6);
-    candleLight.position.set(0, 1.66, 0);
+    // Soft Surrounding Halo Sprite
+    const haloTex = createFlameHaloTexture();
+    textures.push(haloTex);
+    const haloMat = trackMat(
+      new THREE.SpriteMaterial({
+        map: haloTex,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      })
+    );
+    const flameHalo = new THREE.Sprite(haloMat);
+    flameHalo.scale.set(0.62, 0.62, 1);
+    flameGroup.add(flameHalo);
+
+    const candleLight = new THREE.PointLight(0xffb703, 2.8, 6.5);
+    candleLight.position.set(0, 1.72, 0);
     cakeGroup.add(candleLight);
 
     // 3D Smoke Puffs System

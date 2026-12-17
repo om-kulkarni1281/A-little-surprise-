@@ -159,6 +159,7 @@ export const MakeAWish: React.FC = () => {
   }, [playWebAudioFallback]);
 
   const handleBlowCandle = () => {
+    if (candleBlown) return;
     markCandleBlown();
     setShowPetalShower(true);
     setShowGoldenBurst(true);
@@ -448,10 +449,17 @@ export const MakeAWish: React.FC = () => {
         <div className="relative z-10 mt-7 flex flex-col items-center gap-4 sm:flex-row">
           <motion.button
             type="button"
-            whileHover={prefersReducedMotion ? undefined : { y: -2, scale: 1.03 }}
-            whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+            disabled={candleBlown}
+            whileHover={
+              prefersReducedMotion || candleBlown ? undefined : { y: -2, scale: 1.03 }
+            }
+            whileTap={
+              prefersReducedMotion || candleBlown ? undefined : { scale: 0.97 }
+            }
             onClick={handleBlowCandle}
-            className="cta-glow-btn cursor-pointer rounded-full px-7 py-3.5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(236,72,153,0.4)] sm:text-base"
+            className={`cta-glow-btn rounded-full px-7 py-3.5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(236,72,153,0.4)] sm:text-base ${
+              candleBlown ? 'cursor-default opacity-60' : 'cursor-pointer'
+            }`}
           >
             {PAGE_7_CONTENT.blowButtonLabel}
           </motion.button>
