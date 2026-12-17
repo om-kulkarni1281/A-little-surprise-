@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { CheckCircle2 } from 'lucide-react';
 import { GiftBoxIllustration } from '../components/GiftBoxIllustration';
 import { Modal } from '../components/Modal';
+import { ScratchCard } from '../components/ScratchCard';
 import { Tilt3DCard } from '../components/Tilt3DCard';
 import { useJourney } from '../context/JourneyContext';
 import { GiftItem, PAGE_3_CONTENT } from '../data/content';
@@ -120,9 +121,11 @@ export const ChooseGift: React.FC = () => {
       >
         {activeGift && (
           <div className="flex flex-col items-center text-center">
-            <p className="font-serif-romantic text-xl leading-relaxed text-pink-50/95">
-              {activeGift.message}
-            </p>
+            <ScratchCard resetKey={activeGift.id}>
+              <p className="font-serif-romantic text-xl leading-relaxed text-pink-50/95">
+                {activeGift.message}
+              </p>
+            </ScratchCard>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
