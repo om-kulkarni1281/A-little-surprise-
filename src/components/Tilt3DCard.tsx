@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 
 interface Tilt3DCardProps {
@@ -14,10 +14,31 @@ export const Tilt3DCard: React.FC<Tilt3DCardProps> = ({
 }) => {
   const prefersReducedMotion = useReducedMotion();
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const isPointerHoveringRef = useRef(false);
   const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
+
+  useEffect(() => {
+    if (prefersReducedMotion || typeof window === 'undefined') return;
+
+    const handleOrientation = (e: DeviceOrientationEvent) => {
+      if (isPointerHoveringRef.current) return;
+      if (e.gamma === null || e.beta === null) return;
+      const clampedGamma = Math.max(-18, Math.min(18, e.gamma)) / 18;
+      const clampedBeta = Math.max(-18, Math.min(18, e.beta - 45)) / 18;
+      setTilt({
+        rotateX: Number((-clampedBeta * maxTilt).toFixed(2)),
+        rotateY: Number((clampedGamma * maxTilt).toFixed(2)),
+      });
+    };
+
+    window.addEventListener('deviceorientation', handleOrientation, true);
+    return () =>
+      window.removeEventListener('deviceorientation', handleOrientation, true);
+  }, [prefersReducedMotion, maxTilt]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (prefersReducedMotion) return;
+    isPointerHoveringRef.current = true;
     const el = cardRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -30,6 +51,7 @@ export const Tilt3DCard: React.FC<Tilt3DCardProps> = ({
   };
 
   const resetTilt = () => {
+    isPointerHoveringRef.current = false;
     setTilt({ rotateX: 0, rotateY: 0 });
   };
 

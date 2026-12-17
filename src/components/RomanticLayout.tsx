@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
 import { useJourney } from '../context/JourneyContext';
@@ -13,6 +13,22 @@ export const RomanticLayout: React.FC<RomanticLayoutProps> = ({ children }) => {
   const { currentPage, goBack } = useJourney();
   const prefersReducedMotion = useReducedMotion();
   const [bgParallax, setBgParallax] = useState({ x: 0, y: 0 });
+
+  useEffect(() => {
+    if (prefersReducedMotion || typeof window === 'undefined') return;
+    const handleOrientation = (e: DeviceOrientationEvent) => {
+      if (e.gamma === null || e.beta === null) return;
+      const nx = Math.max(-18, Math.min(18, e.gamma)) / 36;
+      const ny = Math.max(-18, Math.min(18, e.beta - 45)) / 36;
+      setBgParallax({
+        x: Number((-nx * 12).toFixed(1)),
+        y: Number((-ny * 10).toFixed(1)),
+      });
+    };
+    window.addEventListener('deviceorientation', handleOrientation, true);
+    return () =>
+      window.removeEventListener('deviceorientation', handleOrientation, true);
+  }, [prefersReducedMotion]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (prefersReducedMotion) return;
