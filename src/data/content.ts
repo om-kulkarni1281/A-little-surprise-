@@ -44,7 +44,7 @@ export const SECRET_ENTRANCE_CONTENT = {
   eyebrow: 'Private Invitation',
   title: 'A Little Secret Before We Begin ✨',
   subtitle: 'Enter our special 4-digit date (DDMM) to unlock your surprise...',
-  passcode: '2906',
+  passcode: '2609',
   wrongCodeMessage: 'Not quite! Try our special date again 🤭',
 };
 

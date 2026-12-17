@@ -67,7 +67,7 @@ function loadInitialState(): PersistedState {
   try {
     const raw = sessionStorage.getItem(STORAGE_KEY);
     const parsed: PersistedState = raw
-      ? { ...DEFAULT_STATE, ...JSON.parse(raw) }
+      ? { ...DEFAULT_STATE, ...JSON.parse(raw), entranceUnlocked: false }
       : DEFAULT_STATE;
     const { page, isInvalid } = parseHashPage();
     if (isInvalid) {
