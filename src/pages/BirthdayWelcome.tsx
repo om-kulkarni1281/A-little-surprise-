@@ -1,6 +1,5 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles } from 'lucide-react';
 import { GiftBoxIllustration } from '../components/GiftBoxIllustration';
 import { Tilt3DCard } from '../components/Tilt3DCard';
 import { useJourney } from '../context/JourneyContext';
@@ -22,11 +21,6 @@ export const BirthdayWelcome: React.FC = () => {
         style={{ transformStyle: 'preserve-3d' }}
         className="flex flex-col items-center text-center md:col-span-7 md:items-start md:text-left"
       >
-        <span className="mb-3 inline-flex items-center gap-2 border-b border-amber-200/35 pb-1 text-[11px] font-semibold tracking-[0.28em] text-amber-200/90 uppercase">
-          <Sparkles className="h-3 w-3 text-amber-300" />
-          Chapter I • Birthday Edition
-        </span>
-
         <h1 className="font-handwritten glow-pink-text text-5xl leading-tight font-bold text-cream sm:text-6xl lg:text-7xl">
           {PAGE_1_CONTENT.heading}
         </h1>
