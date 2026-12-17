@@ -57,6 +57,7 @@ export const RomanticLayout: React.FC<RomanticLayoutProps> = ({ children }) => {
         aria-hidden="true"
       />
       <div className="romantic-bg-overlay" aria-hidden="true" />
+      <div className="editorial-grain" aria-hidden="true" />
       <FloatingParticles />
 
       {/* Top Navigation & Page 5 Heart Indicator */}
@@ -76,7 +77,11 @@ export const RomanticLayout: React.FC<RomanticLayoutProps> = ({ children }) => {
 
           {currentPage === 5 && <HeartProgress />}
 
-          <div className="min-w-[76px]" aria-hidden="true" />
+          <div className="flex min-w-[76px] items-center justify-end">
+            <span className="hidden text-[10px] font-semibold tracking-[0.22em] text-amber-200/75 uppercase sm:inline">
+              Ch. 0{currentPage} / 08
+            </span>
+          </div>
         </header>
       )}
 

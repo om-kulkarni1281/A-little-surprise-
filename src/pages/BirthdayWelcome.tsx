@@ -22,8 +22,9 @@ export const BirthdayWelcome: React.FC = () => {
         style={{ transformStyle: 'preserve-3d' }}
         className="flex flex-col items-center text-center md:col-span-7 md:items-start md:text-left"
       >
-        <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-pink-300/30 bg-pink-500/15 px-3.5 py-1 text-xs font-semibold tracking-wider text-pink-200 uppercase">
-          <Sparkles className="h-3.5 w-3.5 text-amber-300" />A Special Day
+        <span className="mb-3 inline-flex items-center gap-2 border-b border-amber-200/35 pb-1 text-[11px] font-semibold tracking-[0.28em] text-amber-200/90 uppercase">
+          <Sparkles className="h-3 w-3 text-amber-300" />
+          Chapter I • Birthday Edition
         </span>
 
         <h1 className="font-handwritten glow-pink-text text-5xl leading-tight font-bold text-cream sm:text-6xl lg:text-7xl">
@@ -70,7 +71,9 @@ export const BirthdayWelcome: React.FC = () => {
               {PAGE_1_CONTENT.message}
             </p>
 
-            <div className="mt-3 flex items-center gap-2 text-xs font-medium tracking-wide text-amber-200/90">
+            <div className="editorial-rule my-3 w-2/3" aria-hidden="true" />
+
+            <div className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.2em] text-amber-200/90 uppercase">
               <span>Made with all my love</span>
               <span aria-hidden="true">💗</span>
             </div>

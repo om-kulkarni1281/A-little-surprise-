@@ -84,6 +84,29 @@ body {
   pointer-events: none;
 }
 
+/* Subtle luxury editorial film grain */
+.editorial-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Hairline editorial rose-gold divider */
+.editorial-rule {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(253, 230, 138, 0.45) 30%,
+    rgba(251, 207, 232, 0.6) 50%,
+    rgba(253, 230, 138, 0.45) 70%,
+    transparent 100%
+  );
+}
+
 /* Glassmorphism cards with 3D specular highlight */
 .glass-card {
   background: linear-gradient(
