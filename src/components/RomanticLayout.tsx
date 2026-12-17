@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { useJourney } from '../context/JourneyContext';
 import { FloatingParticles } from './FloatingParticles';
 import { HeartProgress } from './HeartProgress';
+import { RomanticCursor } from './RomanticCursor';
 
 interface RomanticLayoutProps {
   children: React.ReactNode;
@@ -59,6 +60,7 @@ export const RomanticLayout: React.FC<RomanticLayoutProps> = ({ children }) => {
       <div className="romantic-bg-overlay" aria-hidden="true" />
       <div className="editorial-grain" aria-hidden="true" />
       <FloatingParticles />
+      <RomanticCursor />
 
       {/* Top Navigation & Page 5 Heart Indicator */}
       {currentPage > 1 && (
