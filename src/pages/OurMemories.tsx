@@ -104,9 +104,13 @@ const MemoryChapter: React.FC<MemoryChapterProps> = ({
               type="button"
               onClick={() => onSelect(index)}
               aria-label={`View memory ${index + 1}: ${photo.caption}`}
-              className="group relative block w-full cursor-pointer overflow-hidden rounded-2xl border border-pink-100/35 bg-[#fffdf9]/95 p-2.5 shadow-[0_24px_55px_rgba(10,2,18,0.65)] transition hover:shadow-[0_28px_65px_rgba(236,72,153,0.3)] focus-visible:outline-2 focus-visible:outline-pink-300 sm:p-3.5"
+              style={{ transformStyle: 'preserve-3d' }}
+              className="group relative block w-full cursor-pointer rounded-2xl border border-pink-100/35 bg-[#fffdf9]/95 p-2.5 shadow-[0_24px_55px_rgba(10,2,18,0.65)] transition hover:shadow-[0_28px_65px_rgba(236,72,153,0.3)] focus-visible:outline-2 focus-visible:outline-pink-300 sm:p-3.5"
             >
-              <div className="overflow-hidden rounded-xl bg-purple-950/60">
+              <div
+                style={{ transform: 'translateZ(20px)' }}
+                className="overflow-hidden rounded-xl bg-purple-950/60 shadow-inner"
+              >
                 <img
                   src={photo.src}
                   alt={photo.caption}
@@ -118,8 +122,9 @@ const MemoryChapter: React.FC<MemoryChapterProps> = ({
           </Tilt3DCard>
         </div>
 
-        {/* Elegant Caption & Chapter Details */}
+        {/* Elegant Caption & Chapter Details with 3D Depth */}
         <div
+          style={{ transform: 'translateZ(28px)' }}
           className={`flex w-full flex-col items-center text-center md:w-[36%] ${
             isReversed
               ? 'md:items-end md:text-right'
