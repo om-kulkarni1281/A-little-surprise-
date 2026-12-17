@@ -159,10 +159,6 @@ export const SecretEntrance: React.FC = () => {
               );
             })}
           </div>
-
-          <p className="mt-5 text-[11px] font-medium text-amber-200/80">
-            {SECRET_ENTRANCE_CONTENT.hint}
-          </p>
         </motion.div>
       </Tilt3DCard>
     </section>

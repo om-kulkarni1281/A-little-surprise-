@@ -76,7 +76,6 @@ function loadInitialState(): PersistedState {
     if (page) {
       return {
         ...parsed,
-        entranceUnlocked: page > 1 ? true : parsed.entranceUnlocked,
         currentPage: page,
         maxReachedPage: page > parsed.maxReachedPage ? page : parsed.maxReachedPage,
       };

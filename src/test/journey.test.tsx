@@ -35,13 +35,23 @@ describe('Birthday Surprise 8-Page Journey', () => {
   it('navigates sequentially through all 8 pages and completes all key interactions', async () => {
     render(<App />);
 
-    // SECRET ENTRANCE: Unlock with 1712
+    // SECRET ENTRANCE: Wrong code stays locked; 2906 unlocks
     expect(screen.getByText(/A Little Secret Before We Begin/i)).toBeInTheDocument();
+    expect(screen.queryByText(/1712/i)).not.toBeInTheDocument();
     vi.useFakeTimers();
     fireEvent.click(screen.getByRole('button', { name: 'Digit 1' }));
     fireEvent.click(screen.getByRole('button', { name: 'Digit 7' }));
     fireEvent.click(screen.getByRole('button', { name: 'Digit 1' }));
     fireEvent.click(screen.getByRole('button', { name: 'Digit 2' }));
+    act(() => {
+      vi.advanceTimersByTime(700);
+    });
+    expect(screen.getByText(/A Little Secret Before We Begin/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Digit 2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Digit 9' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Digit 0' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Digit 6' }));
     act(() => {
       vi.advanceTimersByTime(650);
     });
@@ -244,9 +254,18 @@ describe('Birthday Surprise 8-Page Journey', () => {
   }, 15000);
 
   it('supports direct named routes, hashchange navigation, and redirects invalid routes to #/welcome', async () => {
-    // Direct link to Page 4
+    // Direct link to Page 4 requires unlocking 2906 first
     window.location.hash = '#/our-memories';
     render(<App />);
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole('button', { name: 'Digit 2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Digit 9' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Digit 0' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Digit 6' }));
+    act(() => {
+      vi.advanceTimersByTime(650);
+    });
+    vi.useRealTimers();
     await waitFor(() => {
       expect(screen.getByText(/Every Picture Holds a Little Piece of Us/i)).toBeInTheDocument();
     });
@@ -274,6 +293,15 @@ describe('Birthday Surprise 8-Page Journey', () => {
   it('opens all 3 gifts on Page 3, zooms letter on Page 6, and does not autoplay when returning to Page 7', async () => {
     window.location.hash = '#/choose-your-gift';
     render(<App />);
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole('button', { name: 'Digit 2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Digit 9' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Digit 0' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Digit 6' }));
+    act(() => {
+      vi.advanceTimersByTime(650);
+    });
+    vi.useRealTimers();
 
     await waitFor(() => {
       expect(screen.getByText(/Pick a Gift for You/i)).toBeInTheDocument();

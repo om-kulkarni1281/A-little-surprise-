@@ -16,7 +16,7 @@ const PageRouter: React.FC = () => {
   const { entranceUnlocked, currentPage } = useJourney();
 
   const renderPage = () => {
-    if (!entranceUnlocked && currentPage === 1) {
+    if (!entranceUnlocked) {
       return <SecretEntrance />;
     }
     switch (currentPage) {
