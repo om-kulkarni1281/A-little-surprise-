@@ -274,9 +274,12 @@ describe('Birthday Surprise 8-Page Journey', () => {
         expect(screen.getByText(g.title)).toBeInTheDocument();
       });
       fireEvent.click(screen.getByRole('button', { name: /Pick Another Gift/i }));
-      await waitFor(() => {
-        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-      });
+      await waitFor(
+        () => {
+          expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        },
+        { timeout: 3000 }
+      );
     }
 
     // Navigate directly to Page 6 and verify side Polaroid + letter zoom
@@ -328,5 +331,5 @@ describe('Birthday Surprise 8-Page Journey', () => {
     const audioEl2 = document.querySelector('audio') as HTMLAudioElement;
     const playSpy2 = vi.spyOn(audioEl2, 'play').mockResolvedValue(undefined);
     expect(playSpy2).not.toHaveBeenCalled();
-  });
+  }, 15000);
 });

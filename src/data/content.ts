@@ -37,6 +37,7 @@ export const SITE_ASSETS = {
   birthdayAudio: '/assets/audio/happy-birthday.wav',
   birthdayCake: '/assets/images/birthday-cake.png',
   handwrittenLetter: '/assets/images/handwritten-letter.jpg',
+  finalWishBg: '/assets/images/final-wish-bg.jpg',
 };
 
 export const PAGE_1_CONTENT = {

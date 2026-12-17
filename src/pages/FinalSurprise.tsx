@@ -11,7 +11,7 @@ import {
   RoseAccent,
 } from '../components/RomanticDecorations';
 import { useJourney } from '../context/JourneyContext';
-import { PAGE_8_CONTENT } from '../data/content';
+import { PAGE_8_CONTENT, SITE_ASSETS } from '../data/content';
 
 type RevealStep = 0 | 1 | 2 | 3;
 
@@ -87,46 +87,70 @@ export const FinalSurprise: React.FC = () => {
           initial={{ opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.7 }}
-          className="glass-card flex w-full max-w-2xl flex-col items-center rounded-3xl px-6 py-10 text-center sm:px-12 sm:py-14"
+          className="glass-card relative flex w-full max-w-2xl flex-col items-center overflow-hidden rounded-3xl px-6 py-12 text-center sm:px-12 sm:py-16"
         >
-          <motion.div
-            animate={{ scale: [1, 1.22, 1] }}
-            transition={{ duration: 1.4, repeat: Infinity }}
-            className="mb-5 text-6xl"
+          {/* Personal Hand-Holding Photo Background */}
+          <div
             aria-hidden="true"
-          >
-            ❤️
-          </motion.div>
-
-          <div className="space-y-5">
-            {PAGE_8_CONTENT.finalMessage.map((line, i) => (
-              <motion.p
-                key={i}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.35 }}
-                className={
-                  i === PAGE_8_CONTENT.finalMessage.length - 1
-                    ? 'font-handwritten glow-pink-text text-4xl font-bold text-amber-200 sm:text-5xl'
-                    : 'font-serif-romantic text-xl leading-relaxed text-pink-50/95 sm:text-2xl'
-                }
-              >
-                {line}
-              </motion.p>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              resetJourney();
-              goToPage(1);
+            className="pointer-events-none absolute inset-0 z-0 scale-105 blur-[2px]"
+            style={{
+              backgroundImage: `url('${SITE_ASSETS.finalWishBg}')`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center 44%',
+              backgroundRepeat: 'no-repeat',
             }}
-            className="mt-10 inline-flex cursor-pointer items-center gap-2 rounded-full border border-pink-200/35 bg-white/10 px-6 py-2.5 text-xs font-semibold text-pink-100 transition hover:bg-white/20"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            Replay Surprise
-          </button>
+          />
+
+          {/* Subtle Dark Purple/Pink Vignette for Crisp Readability */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[1]"
+            style={{
+              background:
+                'radial-gradient(circle at 50% 45%, rgba(36, 11, 54, 0.56) 0%, rgba(30, 8, 46, 0.78) 65%, rgba(16, 4, 26, 0.9) 100%)',
+            }}
+          />
+
+          <div className="relative z-10 flex flex-col items-center">
+            <motion.div
+              animate={{ scale: [1, 1.22, 1] }}
+              transition={{ duration: 1.4, repeat: Infinity }}
+              className="mb-5 text-6xl"
+              aria-hidden="true"
+            >
+              ❤️
+            </motion.div>
+
+            <div className="space-y-5">
+              {PAGE_8_CONTENT.finalMessage.map((line, i) => (
+                <motion.p
+                  key={i}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.35 }}
+                  className={
+                    i === PAGE_8_CONTENT.finalMessage.length - 1
+                      ? 'font-handwritten glow-gold-text text-4xl font-bold text-amber-200 sm:text-5xl'
+                      : 'font-serif-romantic text-xl leading-relaxed text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] sm:text-2xl'
+                  }
+                >
+                  {line}
+                </motion.p>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                resetJourney();
+                goToPage(1);
+              }}
+              className="mt-10 inline-flex cursor-pointer items-center gap-2 rounded-full border border-pink-200/45 bg-black/35 px-6 py-2.5 text-xs font-semibold text-pink-100 backdrop-blur-sm transition hover:bg-black/50"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Replay Surprise
+            </button>
+          </div>
         </motion.div>
       )}
 
