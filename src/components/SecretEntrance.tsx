@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Delete, Heart, Lock, Unlock } from 'lucide-react';
 import { Tilt3DCard } from './Tilt3DCard';
@@ -8,47 +8,64 @@ import { SECRET_ENTRANCE_CONTENT } from '../data/content';
 const KEYPAD_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Clear', '0', '⌫'];
 
 export const SecretEntrance: React.FC = () => {
-  const { unlockEntrance } = useJourney();
+  const { verifyPasscode, unlockEntrance } = useJourney();
   const [digits, setDigits] = useState('');
   const [errorShake, setErrorShake] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
+  const timeoutRef = useRef<number | null>(null);
+
+  const clearPendingTimeout = useCallback(() => {
+    if (timeoutRef.current !== null) {
+      window.clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => clearPendingTimeout();
+  }, [clearPendingTimeout]);
 
   const handleDigit = useCallback(
     (key: string) => {
       if (unlocked) return;
 
       if (key === 'Clear') {
+        clearPendingTimeout();
         setDigits('');
         setErrorShake(false);
         return;
       }
 
       if (key === '⌫') {
+        clearPendingTimeout();
         setDigits((prev) => prev.slice(0, -1));
         setErrorShake(false);
         return;
       }
 
+      if (errorShake) return;
       if (digits.length >= 4) return;
       const next = digits + key;
       setDigits(next);
 
       if (next.length === 4) {
-        if (next === SECRET_ENTRANCE_CONTENT.passcode) {
+        if (verifyPasscode(next)) {
           setUnlocked(true);
-          window.setTimeout(() => {
+          clearPendingTimeout();
+          timeoutRef.current = window.setTimeout(() => {
             unlockEntrance();
           }, 550);
         } else {
           setErrorShake(true);
-          window.setTimeout(() => {
+          clearPendingTimeout();
+          timeoutRef.current = window.setTimeout(() => {
             setDigits('');
             setErrorShake(false);
           }, 650);
         }
       }
     },
-    [digits, unlocked, unlockEntrance]
+    [digits, unlocked, errorShake, verifyPasscode, unlockEntrance, clearPendingTimeout]
   );
 
   useEffect(() => {

@@ -6,6 +6,8 @@ import React, {
   useState,
 } from 'react';
 
+import { SECRET_ENTRANCE_CONTENT } from '../data/content';
+
 export type PageNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
 export const PAGE_ROUTES: Record<PageNumber, string> = {
@@ -42,6 +44,7 @@ interface PersistedState {
 }
 
 const STORAGE_KEY = 'birthday-surprise-journey-v1';
+const ENTRANCE_UNLOCKED_KEY = 'birthday-surprise-entrance-unlocked-v1';
 
 const DEFAULT_STATE: PersistedState = {
   entranceUnlocked: false,
@@ -63,30 +66,53 @@ function parseHashPage(): { page: PageNumber | null; isInvalid: boolean } {
   return { page: matched, isInvalid: matched === null };
 }
 
-function loadInitialState(): PersistedState {
+function loadEntranceUnlocked(): boolean {
   try {
-    const raw = sessionStorage.getItem(STORAGE_KEY);
+    return window.localStorage.getItem(ENTRANCE_UNLOCKED_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function saveEntranceUnlocked(unlocked: boolean): void {
+  try {
+    if (unlocked) {
+      window.localStorage.setItem(ENTRANCE_UNLOCKED_KEY, 'true');
+    } else {
+      window.localStorage.removeItem(ENTRANCE_UNLOCKED_KEY);
+    }
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function loadInitialState(): PersistedState {
+  const entranceUnlocked = loadEntranceUnlocked();
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
     const parsed: PersistedState = raw
-      ? { ...DEFAULT_STATE, ...JSON.parse(raw), entranceUnlocked: false }
-      : DEFAULT_STATE;
+      ? { ...DEFAULT_STATE, ...JSON.parse(raw), entranceUnlocked }
+      : { ...DEFAULT_STATE, entranceUnlocked };
     const { page, isInvalid } = parseHashPage();
     if (isInvalid) {
-      return { ...parsed, currentPage: 1 };
+      return { ...parsed, currentPage: 1, entranceUnlocked };
     }
     if (page) {
       return {
         ...parsed,
         currentPage: page,
         maxReachedPage: page > parsed.maxReachedPage ? page : parsed.maxReachedPage,
+        entranceUnlocked,
       };
     }
     return parsed;
   } catch {
-    return DEFAULT_STATE;
+    return { ...DEFAULT_STATE, entranceUnlocked };
   }
 }
 
 interface JourneyContextValue extends PersistedState {
+  verifyPasscode: (code: string) => boolean;
   unlockEntrance: () => void;
   goToPage: (page: PageNumber) => void;
   goBack: () => void;
@@ -108,7 +134,10 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({
   // Persist journey state
   useEffect(() => {
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (state.entranceUnlocked) {
+        saveEntranceUnlocked(true);
+      }
     } catch {
       // Ignore storage quota errors
     }
@@ -148,8 +177,15 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
+  const verifyPasscode = useCallback((code: string) => {
+    return code === SECRET_ENTRANCE_CONTENT.passcode;
+  }, []);
+
   const unlockEntrance = useCallback(() => {
-    setState((prev) => ({ ...prev, entranceUnlocked: true }));
+    saveEntranceUnlocked(true);
+    setState((prev) =>
+      prev.entranceUnlocked ? prev : { ...prev, entranceUnlocked: true }
+    );
   }, []);
 
   const goToPage = useCallback((page: PageNumber) => {
@@ -203,13 +239,17 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   const resetJourney = useCallback(() => {
-    setState(DEFAULT_STATE);
+    setState((prev) => ({
+      ...DEFAULT_STATE,
+      entranceUnlocked: prev.entranceUnlocked,
+    }));
   }, []);
 
   return (
     <JourneyContext.Provider
       value={{
         ...state,
+        verifyPasscode,
         unlockEntrance,
         goToPage,
         goBack,
