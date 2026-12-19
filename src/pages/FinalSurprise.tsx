@@ -217,7 +217,7 @@ export const FinalSurprise: React.FC = () => {
         isOpen={revealStep === 2}
         onClose={() => setRevealStep(0)}
         title={PAGE_8_CONTENT.step2Title}
-        maxWidthClass="max-w-2xl"
+        maxWidthClass="max-w-5xl"
       >
         <MiniGallery3D photos={PAGE_8_CONTENT.galleryPhotos} />
 
