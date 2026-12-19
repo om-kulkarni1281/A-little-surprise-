@@ -78,31 +78,8 @@ function cleanupLegacyUnlockFlags(): void {
 
 function loadInitialState(): PersistedState {
   cleanupLegacyUnlockFlags();
-  try {
-    const raw = window.sessionStorage.getItem(STORAGE_KEY);
-    const parsed: PersistedState = raw
-      ? { ...DEFAULT_STATE, ...JSON.parse(raw), entranceUnlocked: false }
-      : { ...DEFAULT_STATE, entranceUnlocked: false };
-    const { page, isInvalid } = parseHashPage();
-    if (isInvalid || page === 1) {
-      return { ...parsed, currentPage: 2, entranceUnlocked: false };
-    }
-    if (page) {
-      return {
-        ...parsed,
-        currentPage: page,
-        maxReachedPage: page > parsed.maxReachedPage ? page : parsed.maxReachedPage,
-        entranceUnlocked: false,
-      };
-    }
-    return {
-      ...parsed,
-      currentPage: parsed.currentPage < 2 ? 2 : parsed.currentPage,
-      entranceUnlocked: false,
-    };
-  } catch {
-    return { ...DEFAULT_STATE, entranceUnlocked: false };
-  }
+  // Always start fresh at the Secret Invitation & step 2 (Cute Question) so direct URLs cannot skip the journey.
+  return { ...DEFAULT_STATE, entranceUnlocked: false, currentPage: 2, maxReachedPage: 2 };
 }
 
 interface JourneyContextValue extends PersistedState {
@@ -145,25 +122,33 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [state.currentPage]);
 
-  // Support browser back/forward buttons, direct links, and invalid route redirects
+  // Enforce strict sequential browser Back/Forward & block direct URL skipping
   useEffect(() => {
     const handleHashChange = () => {
       const { page, isInvalid } = parseHashPage();
-      if (isInvalid || page === 1) {
-        window.history.replaceState(null, '', PAGE_ROUTES[2]);
-        setState((prev) =>
-          prev.currentPage === 2 ? prev : { ...prev, currentPage: 2 }
-        );
-        return;
-      }
-      if (!page) return;
       setState((prev) => {
+        if (!prev.entranceUnlocked) {
+          window.history.replaceState(null, '', PAGE_ROUTES[2]);
+          return prev;
+        }
+        if (isInvalid || !page || page === 1) {
+          window.history.replaceState(null, '', PAGE_ROUTES[prev.currentPage]);
+          return prev;
+        }
+        // Block skipping ahead past the next allowed page or jumping over unreached pages
+        if (page > prev.maxReachedPage) {
+          window.history.replaceState(null, '', PAGE_ROUTES[prev.currentPage]);
+          return prev;
+        }
+        // Enforce single-step sequential back/forward transitions
         if (page === prev.currentPage) return prev;
-        return {
-          ...prev,
-          currentPage: page,
-          maxReachedPage: page > prev.maxReachedPage ? page : prev.maxReachedPage,
-        };
+        if (Math.abs(page - prev.currentPage) > 1) {
+          const step = page < prev.currentPage ? prev.currentPage - 1 : prev.currentPage + 1;
+          const clamped = Math.max(2, Math.min(8, Math.min(step, prev.maxReachedPage))) as PageNumber;
+          window.history.replaceState(null, '', PAGE_ROUTES[clamped]);
+          return { ...prev, currentPage: clamped };
+        }
+        return { ...prev, currentPage: page };
       });
     };
     window.addEventListener('hashchange', handleHashChange);
@@ -187,11 +172,22 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   const goToPage = useCallback((page: PageNumber) => {
-    setState((prev) => ({
-      ...prev,
-      currentPage: page,
-      maxReachedPage: page > prev.maxReachedPage ? page : prev.maxReachedPage,
-    }));
+    setState((prev) => {
+      if (!prev.entranceUnlocked) return prev;
+      const target = Math.max(2, Math.min(8, page)) as PageNumber;
+      // Strict sequential rule: can only advance to currentPage + 1 or move to immediately previous page
+      if (target > prev.currentPage + 1 && target > prev.maxReachedPage) {
+        return prev;
+      }
+      if (target < prev.currentPage - 1) {
+        return { ...prev, currentPage: (prev.currentPage - 1) as PageNumber };
+      }
+      return {
+        ...prev,
+        currentPage: target,
+        maxReachedPage: target > prev.maxReachedPage ? target : prev.maxReachedPage,
+      };
+    });
   }, []);
 
   const goBack = useCallback(() => {
@@ -238,6 +234,7 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const resetJourney = useCallback(() => {
     cleanupLegacyUnlockFlags();
+    window.history.replaceState(null, '', PAGE_ROUTES[2]);
     setState({ ...DEFAULT_STATE, entranceUnlocked: false });
   }, []);
 

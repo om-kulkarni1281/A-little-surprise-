@@ -309,27 +309,29 @@ describe('Birthday Surprise 8-Page Journey', () => {
     expect(window.location.hash).toBe('#/birthday-surprise');
   }, 15000);
 
-  it('supports direct named routes, hashchange navigation, and redirects invalid routes to #/welcome', async () => {
-    // Direct link to Page 4 requires unlocking 2906 first
+  it('enforces strict sequential navigation and blocks skipping via direct URL or hashchange', async () => {
+    // Direct URL to Page 4 must NOT bypass Secret Invitation or Cute Question
     window.location.hash = '#/our-memories';
     render(<App />);
-    vi.useFakeTimers();
-    vi.useRealTimers();
     unlockWithCinematicReveal();
     await waitFor(() => {
-      expect(screen.getByText(/Every Picture Holds a Little Piece of Us/i)).toBeInTheDocument();
+      expect(screen.getByText(/Do You Love Me\?/i)).toBeInTheDocument();
     });
+    expect(window.location.hash).toBe('#/love-question');
+    // Page 2 (first internal page) must NOT render a Back button
+    expect(screen.queryByRole('button', { name: /Go to previous page/i })).not.toBeInTheDocument();
 
-    // Browser hashchange to Page 7
+    // Attempt to skip straight to Page 7 via hashchange -> blocked, stays on #/love-question
     act(() => {
       window.location.hash = '#/make-a-wish';
       window.dispatchEvent(new HashChangeEvent('hashchange'));
     });
     await waitFor(() => {
-      expect(screen.getByText(/Make a Wish\.\.\./i)).toBeInTheDocument();
+      expect(screen.getByText(/Do You Love Me\?/i)).toBeInTheDocument();
     });
+    expect(window.location.hash).toBe('#/love-question');
 
-    // Invalid route redirects to #/love-question (old welcome page removed)
+    // Invalid route also stays on current allowed page
     act(() => {
       window.location.hash = '#/non-existent-page';
       window.dispatchEvent(new HashChangeEvent('hashchange'));
@@ -338,14 +340,51 @@ describe('Birthday Surprise 8-Page Journey', () => {
       expect(screen.getByText(/Do You Love Me\?/i)).toBeInTheDocument();
     });
     expect(window.location.hash).toBe('#/love-question');
+
+    // Advance sequentially Page 2 -> Page 3 -> Page 4, then Back -> Page 3 -> Page 2
+    fireEvent.click(screen.getByRole('button', { name: /YES ❤️/i }));
+    await waitFor(() => {
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+    });
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Continue →/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/Pick a Gift for You/i)).toBeInTheDocument();
+    });
+    expect(window.location.hash).toBe('#/choose-your-gift');
+
+    fireEvent.click(screen.getByRole('button', { name: /Continue →/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/Every Picture Holds a Little Piece of Us/i)).toBeInTheDocument();
+    });
+    expect(window.location.hash).toBe('#/our-memories');
+
+    // Back button steps strictly one page back: 4 -> 3 -> 2
+    fireEvent.click(screen.getByRole('button', { name: /Go to previous page/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/Pick a Gift for You/i)).toBeInTheDocument();
+    });
+    expect(window.location.hash).toBe('#/choose-your-gift');
+
+    fireEvent.click(screen.getByRole('button', { name: /Go to previous page/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/Do You Love Me\?/i)).toBeInTheDocument();
+    });
+    expect(window.location.hash).toBe('#/love-question');
   });
 
   it('opens all 3 gifts on Page 3, zooms letter on Page 6, and does not autoplay when returning to Page 7', async () => {
-    window.location.hash = '#/choose-your-gift';
     render(<App />);
-    vi.useFakeTimers();
-    vi.useRealTimers();
     unlockWithCinematicReveal();
+
+    // Advance Page 2 -> Page 3
+    await waitFor(() => {
+      expect(screen.getByText(/Do You Love Me\?/i)).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: /YES ❤️/i }));
+    await waitFor(() => {
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+    });
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Continue →/i }));
 
     await waitFor(() => {
       expect(screen.getByText(/Pick a Gift for You/i)).toBeInTheDocument();
@@ -377,11 +416,39 @@ describe('Birthday Surprise 8-Page Journey', () => {
       );
     }
 
-    // Navigate directly to Page 6 and verify side Polaroid + letter zoom
-    act(() => {
-      window.location.hash = '#/special-message';
-      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    // Advance sequentially Page 3 -> 4 -> 5 -> 6
+    fireEvent.click(screen.getByRole('button', { name: /Continue →/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/Every Picture Holds a Little Piece of Us/i)).toBeInTheDocument();
     });
+    fireEvent.click(screen.getByRole('button', { name: /Next Surprise →/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/A Little Love Quiz/i)).toBeInTheDocument();
+    });
+
+    const correctAnswers = [
+      /Both at the same time ❤️/i,
+      /Me 😂/i,
+      /Both equally 🥹/i,
+      /Understanding each other ❤️/i,
+      /Wherever you are ❤️/i,
+    ];
+    for (let i = 0; i < correctAnswers.length; i++) {
+      await waitFor(() => {
+        expect(screen.getByText(`${i + 1}/5`)).toBeInTheDocument();
+      });
+      vi.useFakeTimers();
+      fireEvent.click(screen.getByRole('button', { name: correctAnswers[i] }));
+      act(() => {
+        vi.advanceTimersByTime(1200);
+      });
+      vi.useRealTimers();
+    }
+    await waitFor(() => {
+      expect(screen.getByText(/Quiz Completed! You know us so well!/i)).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Continue →/i }));
+
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /Open love letter envelope/i })).toBeInTheDocument();
     });
@@ -402,11 +469,8 @@ describe('Birthday Surprise 8-Page Journey', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: /Close letter zoom/i }));
 
-    // Navigate to Page 7, then Page 8, then Back to Page 7 -> must NOT autoplay
-    act(() => {
-      window.location.hash = '#/make-a-wish';
-      window.dispatchEvent(new HashChangeEvent('hashchange'));
-    });
+    // Advance sequentially Page 6 -> Page 7 -> Page 8 -> Back to Page 7 -> must NOT autoplay
+    fireEvent.click(screen.getByRole('button', { name: /Continue →/i }));
     await waitFor(() => {
       expect(screen.getByText(/Make a Wish\.\.\./i)).toBeInTheDocument();
     });
@@ -426,7 +490,7 @@ describe('Birthday Surprise 8-Page Journey', () => {
     const audioEl2 = document.querySelector('audio') as HTMLAudioElement;
     const playSpy2 = vi.spyOn(audioEl2, 'play').mockResolvedValue(undefined);
     expect(playSpy2).not.toHaveBeenCalled();
-  }, 15000);
+  }, 20000);
 
   it('always shows Secret Invitation on initial load/refresh, ignores legacy flags, and unlocks with 2906', async () => {
     // Simulate legacy localStorage & sessionStorage flags from prior builds -> must be ignored & cleaned up
