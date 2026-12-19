@@ -247,7 +247,8 @@ export const PAGE_8_CONTENT = {
   step1Message: [
     'Every day with you feels like a gift I never take for granted.',
     'Thank you for filling my life with warmth, laughter, and the sweetest memories.',
-    'I hope this little journey made you smile as brightly as you make me smile every single day. ❤️',
+    'I hope this little journey made you smile as brightly as you make me smile every single day.',
+    '❤️',
   ],
   step2Title: 'Our Little Gallery 📸',
   constellationTitle: 'Our Little Constellation ✨',

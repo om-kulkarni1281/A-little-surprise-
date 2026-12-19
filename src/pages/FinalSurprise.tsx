@@ -4,6 +4,7 @@ import { Download, RotateCcw } from 'lucide-react';
 import { GiftBoxIllustration } from '../components/GiftBoxIllustration';
 import { MemoryConstellation } from '../components/MemoryConstellation';
 import { Modal } from '../components/Modal';
+import { TypewriterLetter } from '../components/TypewriterLetter';
 import { PhotoLightbox } from '../components/PhotoLightbox';
 import { Tilt3DCard } from '../components/Tilt3DCard';
 import {
@@ -22,6 +23,7 @@ export const FinalSurprise: React.FC = () => {
   const [boxOpened, setBoxOpened] = useState(false);
   const [revealStep, setRevealStep] = useState<RevealStep>(0);
   const [galleryIndex, setGalleryIndex] = useState<number | null>(null);
+  const [letterDone, setLetterDone] = useState(false);
   const [keepsakeSaved, setKeepsakeSaved] = useState(false);
 
   const handleSaveKeepsake = async () => {
@@ -179,28 +181,36 @@ export const FinalSurprise: React.FC = () => {
       {/* Guided Sequence Modals: Step 1 (Message) -> Step 2 (Memories) -> Step 3 (Final Wish) */}
       <Modal
         isOpen={revealStep === 1}
-        onClose={() => setRevealStep(0)}
+        onClose={() => {
+          setLetterDone(false);
+          setRevealStep(0);
+        }}
         title={PAGE_8_CONTENT.step1Title}
       >
-        <div className="space-y-3 text-left">
-          {PAGE_8_CONTENT.step1Message.map((line, idx) => (
-            <p
-              key={idx}
-              className="font-serif-romantic text-xl leading-relaxed text-pink-50/95"
-            >
-              {line}
-            </p>
-          ))}
-        </div>
-        <div className="mt-6 flex justify-end">
-          <button
-            type="button"
-            onClick={() => setRevealStep(2)}
-            className="cta-glow-btn cursor-pointer rounded-full px-7 py-2.5 text-sm font-bold text-white"
+        <TypewriterLetter
+          paragraphs={PAGE_8_CONTENT.step1Message}
+          isActive={revealStep === 1}
+          onComplete={() => setLetterDone(true)}
+        />
+        {letterDone && (
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35 }}
+            className="mt-6 flex justify-end"
           >
-            Next Surprise →
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => {
+                setLetterDone(false);
+                setRevealStep(2);
+              }}
+              className="cta-glow-btn cursor-pointer rounded-full px-7 py-2.5 text-sm font-bold text-white"
+            >
+              Next Surprise →
+            </button>
+          </motion.div>
+        )}
       </Modal>
 
       <Modal

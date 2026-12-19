@@ -273,9 +273,14 @@ describe('Birthday Surprise 8-Page Journey', () => {
     });
     vi.useRealTimers();
 
-    // Step 1 (Message) -> Step 2 (Memories) -> Step 3 (Final Wish)
+    // Step 1 (Message with typewriter animation & Skip animation) -> Step 2 (Memories) -> Step 3 (Final Wish)
     await waitFor(() => {
       expect(screen.getByText(/A Letter From My Heart/i)).toBeInTheDocument();
+    });
+    expect(screen.queryByRole('button', { name: /Next Surprise →/i })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Skip animation/i }));
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Next Surprise →/i })).toBeInTheDocument();
     });
     fireEvent.click(screen.getByRole('button', { name: /Next Surprise →/i }));
 
