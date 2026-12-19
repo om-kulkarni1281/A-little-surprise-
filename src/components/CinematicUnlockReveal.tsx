@@ -391,17 +391,6 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
               style={{ transformStyle: 'preserve-3d' }}
               className="relative z-10 flex max-w-2xl flex-col items-center"
             >
-              <motion.span
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.15 }}
-                className="mb-3 inline-flex items-center gap-2 rounded-full border border-amber-200/40 bg-white/10 px-4 py-1 text-[11px] font-semibold tracking-[0.26em] text-amber-200 uppercase backdrop-blur-sm"
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                Unlocked With Love
-                <Sparkles className="h-3.5 w-3.5" />
-              </motion.span>
-
               <h1 className="font-handwritten glow-pink-text text-5xl leading-tight font-bold text-cream drop-shadow-[0_12px_36px_rgba(236,72,153,0.55)] sm:text-7xl">
                 HAPPY BIRTHDAY ❤️
               </h1>
