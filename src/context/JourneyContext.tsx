@@ -10,6 +10,8 @@ import { SECRET_ENTRANCE_CONTENT } from '../data/content';
 
 export type PageNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
+export const SECRET_INVITATION_ROUTE = '#/secret-invitation';
+
 export const PAGE_ROUTES: Record<PageNumber, string> = {
   1: '#/welcome',
   2: '#/love-question',
@@ -113,14 +115,20 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   }, [state]);
 
-  // Sync URL hash with current page
+  // Sync URL hash strictly with the ACTUALLY rendered screen
   useEffect(() => {
-    const targetHash = PAGE_ROUTES[state.currentPage];
+    const targetHash = state.entranceUnlocked
+      ? PAGE_ROUTES[state.currentPage]
+      : SECRET_INVITATION_ROUTE;
     if (window.location.hash !== targetHash) {
-      window.history.pushState(null, '', targetHash);
+      if (state.entranceUnlocked) {
+        window.history.pushState(null, '', targetHash);
+      } else {
+        window.history.replaceState(null, '', targetHash);
+      }
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [state.currentPage]);
+  }, [state.entranceUnlocked, state.currentPage]);
 
   // Enforce strict sequential browser Back/Forward & block direct URL skipping
   useEffect(() => {
@@ -128,7 +136,7 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({
       const { page, isInvalid } = parseHashPage();
       setState((prev) => {
         if (!prev.entranceUnlocked) {
-          window.history.replaceState(null, '', PAGE_ROUTES[2]);
+          window.history.replaceState(null, '', SECRET_INVITATION_ROUTE);
           return prev;
         }
         if (isInvalid || !page || page === 1) {
@@ -234,7 +242,7 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const resetJourney = useCallback(() => {
     cleanupLegacyUnlockFlags();
-    window.history.replaceState(null, '', PAGE_ROUTES[2]);
+    window.history.replaceState(null, '', SECRET_INVITATION_ROUTE);
     setState({ ...DEFAULT_STATE, entranceUnlocked: false });
   }, []);
 

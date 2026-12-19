@@ -83,8 +83,9 @@ describe('Birthday Surprise 8-Page Journey', () => {
   it('navigates sequentially through all 8 pages and completes all key interactions', async () => {
     render(<App />);
 
-    // SECRET ENTRANCE: Wrong code stays locked; 2906 unlocks
+    // SECRET ENTRANCE: Wrong code stays locked and URL stays #/secret-invitation (never #/love-question)
     expect(screen.getByText(/A Little Secret Before We Begin/i)).toBeInTheDocument();
+    expect(window.location.hash).toBe('#/secret-invitation');
     expect(screen.queryByText(/1712/i)).not.toBeInTheDocument();
     vi.useFakeTimers();
     fireEvent.click(screen.getByRole('button', { name: 'Digit 2' }));
