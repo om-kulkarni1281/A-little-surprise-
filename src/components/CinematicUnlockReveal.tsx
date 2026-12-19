@@ -562,7 +562,7 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
                   transition={{ delay: prefersReducedMotion ? 0 : 0.9, duration: 0.6 }}
                   className="font-serif-romantic glow-gold-text mt-3 max-w-xl text-lg leading-relaxed text-amber-100 italic sm:text-2xl lg:text-[28px]"
                 >
-                  Today is your special day! You deserve all the happiness, love and beautiful moments in the world. ✨
+                  Today is your special day! You deserve all the happiness, love and beautiful moments in the world. ❤️
                 </motion.p>
               </div>
 
@@ -620,7 +620,7 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
                   onClick={handleEnterClick}
                   className="cta-glow-btn mt-1 cursor-pointer rounded-full px-8 py-3.5 text-sm font-bold tracking-wide text-white shadow-[0_12px_36px_rgba(236,72,153,0.5)] sm:px-9 sm:py-4 sm:text-base lg:mt-4 lg:text-lg"
                 >
-                  Enter Your Birthday World ❤️
+                  OPEN YOUR SURPRISE ❤️
                 </motion.button>
               </div>
             </motion.div>

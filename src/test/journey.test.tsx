@@ -75,7 +75,7 @@ function unlockWithCinematicReveal() {
   vi.useRealTimers();
   expect(screen.getByText(/Today is your special day!/i)).toBeInTheDocument();
   fireEvent.click(
-    screen.getByRole('button', { name: /Enter Your Birthday World ❤️/i })
+    screen.getByRole('button', { name: /OPEN YOUR SURPRISE ❤️/i })
   );
 }
 
