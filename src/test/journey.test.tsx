@@ -63,11 +63,14 @@ function unlockWithCinematicReveal() {
   act(() => {
     vi.advanceTimersByTime(500); // Keypad fade-out -> arrow scene
   });
+  // Celebration screen must remain hidden while arrow flies toward balloon
+  expect(screen.queryByText(/Today is your special day!/i)).not.toBeInTheDocument();
   act(() => {
-    vi.advanceTimersByTime(1650); // Arrow flight -> balloon pop
+    vi.advanceTimersByTime(1900); // Arrow flight completes -> balloon pop
   });
+  expect(screen.queryByText(/Today is your special day!/i)).not.toBeInTheDocument();
   act(() => {
-    vi.advanceTimersByTime(700); // Pop -> celebration screen
+    vi.advanceTimersByTime(850); // Pop completes -> celebration screen
   });
   vi.useRealTimers();
   expect(screen.getByText(/Today is your special day!/i)).toBeInTheDocument();

@@ -126,14 +126,14 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
   onEnter,
 }) => {
   const prefersReducedMotion = Boolean(useReducedMotion());
-  const [phase, setPhase] = useState<RevealPhase>(
-    prefersReducedMotion ? 'celebration' : 'arrow'
-  );
+  const [phase, setPhase] = useState<RevealPhase>('arrow');
   const [candleState, setCandleState] = useState<CandleState>('lit');
   const [isExiting, setIsExiting] = useState(false);
   const [portraitTilt, setPortraitTilt] = useState({ x: 0, y: 0 });
 
   const timersRef = useRef<number[]>([]);
+  const popTriggeredRef = useRef(false);
+  const celebrationTriggeredRef = useRef(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const webAudioCtxRef = useRef<AudioContext | null>(null);
 
@@ -158,31 +158,92 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
     }
   }, []);
 
+  const playBalloonPopSound = useCallback(() => {
+    try {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext })
+          .webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+
+      // Soft balloon pop thump
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.exponentialRampToValueAtTime(55, now + 0.14);
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.18);
+
+      // Gentle sparkle chime
+      const chime = ctx.createOscillator();
+      const chimeGain = ctx.createGain();
+      chime.type = 'triangle';
+      chime.frequency.setValueAtTime(880, now + 0.04);
+      chime.frequency.exponentialRampToValueAtTime(1320, now + 0.35);
+      chimeGain.gain.setValueAtTime(0.001, now + 0.04);
+      chimeGain.gain.exponentialRampToValueAtTime(0.08, now + 0.08);
+      chimeGain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+      chime.connect(chimeGain);
+      chimeGain.connect(ctx.destination);
+      chime.start(now + 0.04);
+      chime.stop(now + 0.44);
+
+      window.setTimeout(() => {
+        ctx.close().catch(() => {});
+      }, 600);
+    } catch {
+      // Gracefully ignore when Web Audio is unavailable
+    }
+  }, []);
+
+  const triggerCelebration = useCallback(() => {
+    if (celebrationTriggeredRef.current) return;
+    celebrationTriggeredRef.current = true;
+    setPhase('celebration');
+  }, []);
+
+  const triggerBalloonPop = useCallback(() => {
+    if (popTriggeredRef.current) return;
+    popTriggeredRef.current = true;
+    setPhase('pop');
+    playBalloonPopSound();
+
+    try {
+      confetti({
+        particleCount: isCompactViewport ? 60 : 105,
+        spread: 105,
+        origin: { x: 0.56, y: 0.38 },
+        colors: ['#fb7185', '#ec4899', '#fde68a', '#e9d5ff', '#ffffff'],
+      });
+    } catch {
+      // Ignore canvas-confetti errors in non-canvas environments
+    }
+
+    // Safety fallback if shockwave onAnimationComplete doesn't fire (e.g. background tab)
+    const fallbackCelebrate = window.setTimeout(
+      triggerCelebration,
+      prefersReducedMotion ? 450 : 750
+    );
+    timersRef.current.push(fallbackCelebrate);
+  }, [isCompactViewport, playBalloonPopSound, prefersReducedMotion, triggerCelebration]);
+
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    if (!prefersReducedMotion) {
-      const popTimer = window.setTimeout(() => {
-        setPhase('pop');
-        try {
-          confetti({
-            particleCount: isCompactViewport ? 55 : 95,
-            spread: 100,
-            origin: { x: 0.56, y: 0.42 },
-            colors: ['#fb7185', '#ec4899', '#fde68a', '#e9d5ff', '#ffffff'],
-          });
-        } catch {
-          // Ignore canvas-confetti errors in non-canvas environments
-        }
-      }, 1550);
-
-      const celebrateTimer = window.setTimeout(() => {
-        setPhase('celebration');
-      }, 2150);
-
-      timersRef.current = [popTimer, celebrateTimer];
-    }
+    // Safety fallback if arrow onAnimationComplete doesn't fire (e.g. background tab / jsdom)
+    const fallbackPop = window.setTimeout(
+      triggerBalloonPop,
+      prefersReducedMotion ? 900 : 1800
+    );
+    timersRef.current.push(fallbackPop);
 
     return () => {
       document.body.style.overflow = prevOverflow;
@@ -192,7 +253,7 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
       }
       timersRef.current = [];
     };
-  }, [prefersReducedMotion, isCompactViewport, stopAudio]);
+  }, [prefersReducedMotion, stopAudio, triggerBalloonPop]);
 
   const playWebAudioFallback = useCallback(() => {
     try {
@@ -349,23 +410,24 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
 
             <motion.div
               initial={{
-                left: '-12%',
-                top: '76%',
-                rotate: -36,
-                scale: 0.78,
+                left: '14%',
+                top: '64%',
+                rotate: -32,
+                scale: 0.82,
                 opacity: 0,
               }}
               animate={{
-                left: ['-12%', '16%', '36%', '51%'],
-                top: ['76%', '54%', '39%', '36%'],
-                rotate: [-36, -24, -10, 4],
-                scale: [0.78, 1.05, 1.08, 1.0],
+                left: ['14%', '28%', '42%', '51%'],
+                top: ['64%', '52%', '42%', '36%'],
+                rotate: [-32, -22, -10, 4],
+                scale: [0.82, 1.05, 1.08, 1.0],
                 opacity: [0, 1, 1, 1],
               }}
               transition={{
-                duration: 1.5,
+                duration: prefersReducedMotion ? 0.85 : 1.55,
                 ease: [0.22, 0.85, 0.35, 1],
               }}
+              onAnimationComplete={triggerBalloonPop}
               className="absolute -translate-x-1/2 -translate-y-1/2"
             >
               <div className="pointer-events-none absolute top-1/2 right-full mr-1 flex -translate-y-1/2 items-center gap-2">
@@ -424,7 +486,8 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
             <motion.div
               initial={{ scale: 0.2, opacity: 1 }}
               animate={{ scale: 4.2, opacity: 0 }}
-              transition={{ duration: 0.6, ease: 'easeOut' }}
+              transition={{ duration: prefersReducedMotion ? 0.4 : 0.65, ease: 'easeOut' }}
+              onAnimationComplete={triggerCelebration}
               className="absolute top-[36%] left-[56%] h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-amber-200/90 shadow-[0_0_32px_rgba(251,191,36,0.9)]"
             />
             <div className="absolute top-[36%] left-[56%] -translate-x-1/2 -translate-y-1/2">
