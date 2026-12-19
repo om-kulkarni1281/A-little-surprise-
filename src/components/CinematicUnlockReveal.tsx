@@ -64,90 +64,61 @@ const PortraitFrame: React.FC<PortraitFrameProps> = ({
     initial={
       prefersReducedMotion
         ? { opacity: 1 }
-        : { opacity: 0, scale: 0.9, y: 18, rotate: 5 }
+        : { opacity: 0, scale: 0.96, y: 10, rotate: 1.5 }
     }
     animate={{
       opacity: 1,
       scale: 1,
-      y: prefersReducedMotion ? 0 : [0, -5, 0],
-      rotate: 5,
-      rotateX: prefersReducedMotion ? 0 : tilt.x,
-      rotateY: prefersReducedMotion ? 0 : tilt.y,
+      y: 0,
+      rotate: 1.5,
+      rotateX: prefersReducedMotion ? 0 : tilt.x * 0.4,
+      rotateY: prefersReducedMotion ? 0 : tilt.y * 0.4,
     }}
     transition={{
-      opacity: { duration: 0.7, delay: 0.35 },
+      opacity: { duration: 0.75, delay: 0.35 },
       scale: { duration: 0.7, delay: 0.35, ease: 'easeOut' },
-      y: { duration: 4.6, repeat: Infinity, ease: 'easeInOut' },
-      rotateX: { duration: 0.25, ease: 'easeOut' },
-      rotateY: { duration: 0.25, ease: 'easeOut' },
+      y: { duration: 0.7, delay: 0.35, ease: 'easeOut' },
+      rotateX: { duration: 0.3, ease: 'easeOut' },
+      rotateY: { duration: 0.3, ease: 'easeOut' },
     }}
     style={{ transformStyle: 'preserve-3d' }}
     className={`relative select-none ${className}`}
   >
-    {/* Warm gold/wooden beveled frame */}
+    {/* Slim champagne-gold frame nestled on the table */}
     <div
-      className="relative rounded-[6px] p-[6px] shadow-[0_18px_40px_rgba(0,0,0,0.65),0_0_24px_rgba(251,191,36,0.28)] sm:p-[8px]"
+      className="relative rounded-[3px] p-[3px] shadow-[0_14px_26px_rgba(0,0,0,0.68),0_0_14px_rgba(251,191,36,0.16)] sm:p-[4px]"
       style={{
         background:
-          'linear-gradient(135deg, #f7e6cf 0%, #c99d6b 32%, #f4dfc4 64%, #9e7346 100%)',
+          'linear-gradient(135deg, #f3e3c8 0%, #c8a26e 38%, #ecd8b8 68%, #9c794c 100%)',
       }}
     >
-      {/* Inner cream bevel mat */}
-      <div className="rounded-[2px] border border-amber-100/70 bg-[#fff8ef] p-[3px] shadow-inner">
-        <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[2px] bg-[#24102b]">
+      {/* Refined cream inner mat */}
+      <div className="rounded-[1px] border border-amber-100/50 bg-[#f9f2e7] p-[2px] shadow-inner">
+        <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[1px] bg-[#24102b]">
           <img
             src={SITE_ASSETS.birthdayPortrait}
             alt="Birthday portrait"
-            className="h-full w-full object-cover object-[center_18%]"
+            className="h-full w-full object-cover object-[center_18%] brightness-[0.94] contrast-[1.03]"
             draggable={false}
+          />
+          {/* Subtle warm candlelight reflection & bottom flower-depth blend */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-black/20 via-transparent to-amber-100/12"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-white/20"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[24%] bg-gradient-to-t from-[#2a0f1f]/65 via-[#2a0f1f]/20 to-transparent"
           />
         </div>
       </div>
-
-      {/* Pink Satin Ribbon Bow — Top-Right Corner */}
-      <svg
-        viewBox="0 0 80 68"
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-4 -right-4 h-10 w-12 drop-shadow-[0_4px_8px_rgba(0,0,0,0.45)] sm:-top-5 sm:-right-5 sm:h-12 sm:w-14"
-      >
-        <defs>
-          <linearGradient id="portraitRibbonGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#fbcfe8" />
-            <stop offset="50%" stopColor="#ec4899" />
-            <stop offset="100%" stopColor="#9d174d" />
-          </linearGradient>
-        </defs>
-        {/* Tails */}
-        <path d="M40 28 C34 42 26 52 18 64 L28 58 L36 66 C39 52 40 40 40 28 Z" fill="url(#portraitRibbonGrad)" />
-        <path d="M40 28 C46 42 54 52 62 64 L52 58 L44 66 C41 52 40 40 40 28 Z" fill="url(#portraitRibbonGrad)" />
-        {/* Left & Right loops */}
-        <path d="M38 26 C18 8 6 18 12 30 C16 38 30 32 38 28 Z" fill="url(#portraitRibbonGrad)" />
-        <path d="M42 26 C62 8 74 18 68 30 C64 38 50 32 42 28 Z" fill="url(#portraitRibbonGrad)" />
-        {/* Center knot */}
-        <ellipse cx="40" cy="27" rx="7" ry="6" fill="#be185d" stroke="#fbcfe8" strokeWidth="1" />
-      </svg>
-
-      {/* Small Pink Roses Accent — Bottom-Left Corner */}
-      <svg
-        viewBox="0 0 84 48"
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-3 -left-4 h-8 w-14 drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)] sm:-bottom-4 sm:-left-5 sm:h-10 sm:w-16"
-      >
-        <ellipse cx="20" cy="30" rx="14" ry="7" transform="rotate(-22 20 30)" fill="#166534" />
-        <ellipse cx="46" cy="34" rx="13" ry="6" transform="rotate(14 46 34)" fill="#15803d" />
-        <circle cx="28" cy="26" r="11" fill="#be123c" />
-        <circle cx="28" cy="25" r="7.5" fill="#fb7185" />
-        <path d="M25 24 Q28 21 31 24 Q29 28 26 27" fill="none" stroke="#ffe4e6" strokeWidth="1.2" />
-        <circle cx="44" cy="30" r="8.5" fill="#e11d48" />
-        <circle cx="44" cy="29" r="5.5" fill="#f9a8d4" />
-        <circle cx="15" cy="31" r="6.5" fill="#f43f5e" />
-        <circle cx="15" cy="30" r="4" fill="#fbcfe8" />
-      </svg>
     </div>
+
+    {/* Grounded soft contact shadow matching table surface */}
+    <div
+      aria-hidden="true"
+      className="pointer-events-none mx-auto -mt-1 h-2 w-[90%] rounded-[50%] bg-black/55 blur-[4px]"
+    />
   </motion.div>
 );
 
@@ -606,9 +577,9 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
                     />
                   ))}
 
-                {/* Desktop Framed Personal Portrait — Right Side of the Birthday Cake */}
+                {/* Desktop Framed Personal Portrait — Nestled Naturally in Right Floral Arrangement */}
                 <div
-                  style={{ left: '63.5%', top: '34%', width: '16.5%', perspective: '900px' }}
+                  style={{ left: '66.2%', top: '42.5%', width: '11.6%', perspective: '900px' }}
                   className="pointer-events-none absolute hidden sm:block"
                 >
                   <PortraitFrame
@@ -670,7 +641,7 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
               {/* Mobile Portrait — Cleanly Positioned Below the Cake Stage */}
               <div
                 style={{ perspective: '900px' }}
-                className="pointer-events-none block w-32 sm:hidden"
+                className="pointer-events-none block w-24 sm:hidden"
               >
                 <PortraitFrame
                   tilt={portraitTilt}
