@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Download, RotateCcw } from 'lucide-react';
 import { GiftBoxIllustration } from '../components/GiftBoxIllustration';
 import { MemoryConstellation } from '../components/MemoryConstellation';
+import { MiniGallery3D } from '../components/MiniGallery3D';
 import { Modal } from '../components/Modal';
 import { TypewriterLetter } from '../components/TypewriterLetter';
 import { PhotoLightbox } from '../components/PhotoLightbox';
@@ -219,27 +220,9 @@ export const FinalSurprise: React.FC = () => {
         title={PAGE_8_CONTENT.step2Title}
         maxWidthClass="max-w-2xl"
       >
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {PAGE_8_CONTENT.galleryPhotos.map((photo, idx) => (
-            <button
-              key={photo.id}
-              type="button"
-              onClick={() => setGalleryIndex(idx)}
-              className="polaroid-frame cursor-pointer text-left transition hover:scale-[1.03]"
-            >
-              <img
-                src={photo.src}
-                alt={photo.caption}
-                className="aspect-[5/6] w-full rounded-sm object-cover"
-              />
-              <p className="font-handwritten mt-1.5 line-clamp-1 text-center text-sm text-rose-950">
-                {photo.caption}
-              </p>
-            </button>
-          ))}
-        </div>
+        <MiniGallery3D photos={PAGE_8_CONTENT.galleryPhotos} />
 
-        <div className="mt-6 flex justify-end">
+        <div className="mt-5 flex justify-end">
           <button
             type="button"
             onClick={() => {
