@@ -49,6 +49,108 @@ const AMBIENT_DUST = [
   { id: 5, left: '62%', top: '22%', delay: 0.5, duration: 5.2 },
 ];
 
+interface PortraitFrameProps {
+  tilt: { x: number; y: number };
+  prefersReducedMotion: boolean;
+  className?: string;
+}
+
+const PortraitFrame: React.FC<PortraitFrameProps> = ({
+  tilt,
+  prefersReducedMotion,
+  className = '',
+}) => (
+  <motion.div
+    initial={
+      prefersReducedMotion
+        ? { opacity: 1 }
+        : { opacity: 0, scale: 0.9, y: 18, rotate: 5 }
+    }
+    animate={{
+      opacity: 1,
+      scale: 1,
+      y: prefersReducedMotion ? 0 : [0, -5, 0],
+      rotate: 5,
+      rotateX: prefersReducedMotion ? 0 : tilt.x,
+      rotateY: prefersReducedMotion ? 0 : tilt.y,
+    }}
+    transition={{
+      opacity: { duration: 0.7, delay: 0.35 },
+      scale: { duration: 0.7, delay: 0.35, ease: 'easeOut' },
+      y: { duration: 4.6, repeat: Infinity, ease: 'easeInOut' },
+      rotateX: { duration: 0.25, ease: 'easeOut' },
+      rotateY: { duration: 0.25, ease: 'easeOut' },
+    }}
+    style={{ transformStyle: 'preserve-3d' }}
+    className={`relative select-none ${className}`}
+  >
+    {/* Warm gold/wooden beveled frame */}
+    <div
+      className="relative rounded-[6px] p-[6px] shadow-[0_18px_40px_rgba(0,0,0,0.65),0_0_24px_rgba(251,191,36,0.28)] sm:p-[8px]"
+      style={{
+        background:
+          'linear-gradient(135deg, #f7e6cf 0%, #c99d6b 32%, #f4dfc4 64%, #9e7346 100%)',
+      }}
+    >
+      {/* Inner cream bevel mat */}
+      <div className="rounded-[2px] border border-amber-100/70 bg-[#fff8ef] p-[3px] shadow-inner">
+        <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[2px] bg-[#24102b]">
+          <img
+            src={SITE_ASSETS.birthdayPortrait}
+            alt="Birthday portrait"
+            className="h-full w-full object-cover object-[center_18%]"
+            draggable={false}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-white/20"
+          />
+        </div>
+      </div>
+
+      {/* Pink Satin Ribbon Bow — Top-Right Corner */}
+      <svg
+        viewBox="0 0 80 68"
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-4 -right-4 h-10 w-12 drop-shadow-[0_4px_8px_rgba(0,0,0,0.45)] sm:-top-5 sm:-right-5 sm:h-12 sm:w-14"
+      >
+        <defs>
+          <linearGradient id="portraitRibbonGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#fbcfe8" />
+            <stop offset="50%" stopColor="#ec4899" />
+            <stop offset="100%" stopColor="#9d174d" />
+          </linearGradient>
+        </defs>
+        {/* Tails */}
+        <path d="M40 28 C34 42 26 52 18 64 L28 58 L36 66 C39 52 40 40 40 28 Z" fill="url(#portraitRibbonGrad)" />
+        <path d="M40 28 C46 42 54 52 62 64 L52 58 L44 66 C41 52 40 40 40 28 Z" fill="url(#portraitRibbonGrad)" />
+        {/* Left & Right loops */}
+        <path d="M38 26 C18 8 6 18 12 30 C16 38 30 32 38 28 Z" fill="url(#portraitRibbonGrad)" />
+        <path d="M42 26 C62 8 74 18 68 30 C64 38 50 32 42 28 Z" fill="url(#portraitRibbonGrad)" />
+        {/* Center knot */}
+        <ellipse cx="40" cy="27" rx="7" ry="6" fill="#be185d" stroke="#fbcfe8" strokeWidth="1" />
+      </svg>
+
+      {/* Small Pink Roses Accent — Bottom-Left Corner */}
+      <svg
+        viewBox="0 0 84 48"
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-3 -left-4 h-8 w-14 drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)] sm:-bottom-4 sm:-left-5 sm:h-10 sm:w-16"
+      >
+        <ellipse cx="20" cy="30" rx="14" ry="7" transform="rotate(-22 20 30)" fill="#166534" />
+        <ellipse cx="46" cy="34" rx="13" ry="6" transform="rotate(14 46 34)" fill="#15803d" />
+        <circle cx="28" cy="26" r="11" fill="#be123c" />
+        <circle cx="28" cy="25" r="7.5" fill="#fb7185" />
+        <path d="M25 24 Q28 21 31 24 Q29 28 26 27" fill="none" stroke="#ffe4e6" strokeWidth="1.2" />
+        <circle cx="44" cy="30" r="8.5" fill="#e11d48" />
+        <circle cx="44" cy="29" r="5.5" fill="#f9a8d4" />
+        <circle cx="15" cy="31" r="6.5" fill="#f43f5e" />
+        <circle cx="15" cy="30" r="4" fill="#fbcfe8" />
+      </svg>
+    </div>
+  </motion.div>
+);
+
 export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
   onEnter,
 }) => {
@@ -58,6 +160,7 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
   );
   const [candleState, setCandleState] = useState<CandleState>('lit');
   const [isExiting, setIsExiting] = useState(false);
+  const [portraitTilt, setPortraitTilt] = useState({ x: 0, y: 0 });
 
   const timersRef = useRef<number[]>([]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -396,7 +499,13 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.65 }}
-            className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden"
+            onPointerMove={(e) => {
+              if (prefersReducedMotion) return;
+              const nx = e.clientX / window.innerWidth - 0.5;
+              const ny = e.clientY / window.innerHeight - 0.5;
+              setPortraitTilt({ x: -ny * 6, y: nx * 8 });
+            }}
+            className="relative flex h-full w-full flex-col items-center justify-between overflow-y-auto overflow-x-hidden"
           >
             {/* Full-bleed softly blurred backdrop so portrait & ultrawide screens stay seamless */}
             <div
@@ -496,6 +605,18 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
                       className="absolute h-1.5 w-1.5 rounded-full bg-amber-200 shadow-[0_0_10px_rgba(253,230,138,0.9)]"
                     />
                   ))}
+
+                {/* Desktop Framed Personal Portrait — Right Side of the Birthday Cake */}
+                <div
+                  style={{ left: '63.5%', top: '34%', width: '16.5%', perspective: '900px' }}
+                  className="pointer-events-none absolute hidden sm:block"
+                >
+                  <PortraitFrame
+                    tilt={portraitTilt}
+                    prefersReducedMotion={prefersReducedMotion}
+                    className="w-full"
+                  />
+                </div>
               </div>
             </div>
 
@@ -544,8 +665,21 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
               </motion.p>
             </div>
 
-            {/* Bottom Interactive Controls */}
-            <div className="relative z-20 flex flex-col items-center gap-3 px-4 pb-6 sm:flex-row sm:gap-4 sm:pb-9">
+            {/* Bottom Interactive Controls (+ Mobile Framed Portrait) */}
+            <div className="relative z-20 flex flex-col items-center gap-4 px-4 pb-6 sm:gap-4 sm:pb-9">
+              {/* Mobile Portrait — Cleanly Positioned Below the Cake Stage */}
+              <div
+                style={{ perspective: '900px' }}
+                className="pointer-events-none block w-32 sm:hidden"
+              >
+                <PortraitFrame
+                  tilt={portraitTilt}
+                  prefersReducedMotion={prefersReducedMotion}
+                  className="w-full"
+                />
+              </div>
+
+              <div className="flex flex-col items-center gap-3 sm:flex-row sm:gap-4">
               <motion.button
                 type="button"
                 disabled={candleState === 'blown'}
@@ -578,6 +712,7 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
               >
                 Enter Your Birthday World ❤️
               </motion.button>
+              </div>
             </div>
 
             <audio
