@@ -36,6 +36,7 @@ export const SITE_ASSETS = {
   background: '/assets/images/birthday-background.jpg',
   birthdayAudio: '/assets/audio/happy-birthday.wav',
   birthdayCake: '/assets/images/birthday-cake.png',
+  luxuryBirthdayRoom: '/assets/images/luxury-birthday-room.jpg',
   handwrittenLetter: '/assets/images/handwritten-letter.jpg',
   finalWishBg: '/assets/images/final-wish-bg.jpg',
 };

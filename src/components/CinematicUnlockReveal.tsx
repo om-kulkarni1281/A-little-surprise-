@@ -1,12 +1,12 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import confetti from 'canvas-confetti';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Heart, Sparkles } from 'lucide-react';
-import { BirthdayWorld3D } from './BirthdayWorld3D';
 import { SITE_ASSETS } from '../data/content';
 
 type RevealPhase = 'arrow' | 'pop' | 'celebration';
+type CandleState = 'lit' | 'blown';
 
 interface CinematicUnlockRevealProps {
   onEnter: () => void;
@@ -14,13 +14,11 @@ interface CinematicUnlockRevealProps {
 
 const HEADING_LETTERS = Array.from('HAPPY BIRTHDAY');
 
-const GOLD_CONFETTI = [
-  { id: 1, left: '12%', delay: 0.1, duration: 5.8, color: '#fde68a' },
-  { id: 2, left: '24%', delay: 1.4, duration: 6.4, color: '#f9a8d4' },
-  { id: 3, left: '38%', delay: 0.7, duration: 5.5, color: '#fef3c7' },
-  { id: 4, left: '54%', delay: 2.0, duration: 6.2, color: '#fb7185' },
-  { id: 5, left: '68%', delay: 0.4, duration: 5.9, color: '#fde68a' },
-  { id: 6, left: '82%', delay: 1.7, duration: 6.6, color: '#e9d5ff' },
+// Exact wick tip coordinates inside the 16:9 luxury-birthday-room.jpg photograph
+const CANDLE_WICKS = [
+  { id: 1, left: '47.5%', top: '30.8%', delay: 0.0 },
+  { id: 2, left: '50.0%', top: '29.8%', delay: 0.14 },
+  { id: 3, left: '52.5%', top: '30.8%', delay: 0.28 },
 ];
 
 const POP_PARTICLES = Array.from({ length: 24 }, (_, i) => {
@@ -43,6 +41,14 @@ const ARROW_TRAIL = Array.from({ length: 8 }, (_, i) => ({
   size: 12 - i * 1.1,
 }));
 
+const AMBIENT_DUST = [
+  { id: 1, left: '16%', top: '24%', delay: 0.2, duration: 4.5 },
+  { id: 2, left: '84%', top: '20%', delay: 1.1, duration: 5.0 },
+  { id: 3, left: '28%', top: '42%', delay: 0.8, duration: 4.8 },
+  { id: 4, left: '74%', top: '38%', delay: 1.7, duration: 4.3 },
+  { id: 5, left: '62%', top: '22%', delay: 0.5, duration: 5.2 },
+];
+
 export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
   onEnter,
 }) => {
@@ -50,12 +56,32 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
   const [phase, setPhase] = useState<RevealPhase>(
     prefersReducedMotion ? 'celebration' : 'arrow'
   );
+  const [candleState, setCandleState] = useState<CandleState>('lit');
   const [isExiting, setIsExiting] = useState(false);
+
   const timersRef = useRef<number[]>([]);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const webAudioCtxRef = useRef<AudioContext | null>(null);
 
   const isCompactViewport = useMemo(() => {
     if (typeof window === 'undefined') return false;
     return window.innerWidth < 640;
+  }, []);
+
+  const stopAudio = useCallback(() => {
+    const el = audioRef.current;
+    if (el) {
+      try {
+        el.pause();
+        el.currentTime = 0;
+      } catch {
+        // Ignore in non-media test environments
+      }
+    }
+    if (webAudioCtxRef.current) {
+      webAudioCtxRef.current.close().catch(() => {});
+      webAudioCtxRef.current = null;
+    }
   }, []);
 
   useEffect(() => {
@@ -86,15 +112,85 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
 
     return () => {
       document.body.style.overflow = prevOverflow;
+      stopAudio();
       for (const id of timersRef.current) {
         window.clearTimeout(id);
       }
       timersRef.current = [];
     };
-  }, [prefersReducedMotion, isCompactViewport]);
+  }, [prefersReducedMotion, isCompactViewport, stopAudio]);
+
+  const playWebAudioFallback = useCallback(() => {
+    try {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext })
+          .webkitAudioContext;
+      if (!AudioCtx) return;
+
+      if (webAudioCtxRef.current) {
+        webAudioCtxRef.current.close().catch(() => {});
+      }
+      const ctx = new AudioCtx();
+      webAudioCtxRef.current = ctx;
+
+      const beat = 0.45;
+      const notes: [number, number][] = [
+        [261.63, 0.75], [261.63, 0.25], [293.66, 1.0], [261.63, 1.0], [349.23, 1.0], [329.63, 2.0],
+        [261.63, 0.75], [261.63, 0.25], [293.66, 1.0], [261.63, 1.0], [392.0, 1.0], [349.23, 2.0],
+      ];
+
+      let time = ctx.currentTime + 0.05;
+      for (const [freq, beats] of notes) {
+        const dur = beats * beat;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, time);
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.exponentialRampToValueAtTime(0.16, time + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + dur * 0.92);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(time);
+        osc.stop(time + dur);
+        time += dur;
+      }
+    } catch {
+      // Ignore audio failures gracefully
+    }
+  }, []);
+
+  const handleBlowCandles = () => {
+    if (candleState === 'blown') return;
+    setCandleState('blown');
+
+    try {
+      confetti({
+        particleCount: isCompactViewport ? 60 : 110,
+        spread: 95,
+        origin: { y: 0.34 },
+        colors: ['#fde68a', '#fb7185', '#f9a8d4', '#fffbeb'],
+      });
+    } catch {
+      // Ignore canvas-confetti errors
+    }
+
+    const el = audioRef.current;
+    if (el) {
+      el.currentTime = 0;
+      const p = el.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => playWebAudioFallback());
+      }
+    } else {
+      playWebAudioFallback();
+    }
+  };
 
   const handleEnterClick = () => {
     if (isExiting) return;
+    stopAudio();
     if (prefersReducedMotion) {
       onEnter();
       return;
@@ -112,33 +208,19 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
       aria-modal="true"
       aria-label="Birthday Reveal Celebration"
       initial={{ opacity: 0 }}
-      animate={{ opacity: isExiting ? 0 : 1, scale: isExiting ? 1.03 : 1 }}
+      animate={{ opacity: isExiting ? 0 : 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.38 }}
-      style={{ perspective: '1200px' }}
-      className="fixed inset-0 z-[150] flex items-center justify-center overflow-hidden bg-[#1a0826]"
+      className="fixed inset-0 z-[150] flex items-center justify-center overflow-hidden bg-[#14051f]"
     >
-      {/* Shared Romantic Sunset Background blended softly */}
-      <div
-        aria-hidden="true"
-        style={{ backgroundImage: `url('${SITE_ASSETS.background}')` }}
-        className={`pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat transition-all duration-1000 ${
-          phase === 'celebration' ? 'opacity-35 brightness-90' : 'opacity-25 brightness-60'
-        }`}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(190,24,93,0.38),rgba(32,10,46,0.86)_62%,rgba(14,4,22,0.96))]"
-      />
-
-      {/* SCENE 2 — Curved Magical Arrow Flight & Heart Balloon */}
+      {/* SCENE 2 — Curved Magical Arrow Flight & Heart Balloon (preserved) */}
       <AnimatePresence>
         {phase === 'arrow' && (
           <motion.div
             key="arrow-scene"
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="pointer-events-none relative h-full w-full"
+            className="pointer-events-none relative h-full w-full bg-[radial-gradient(circle_at_50%_40%,rgba(190,24,93,0.4),rgba(28,8,40,0.96)_65%,rgba(14,4,22,0.99))]"
           >
             <motion.div
               initial={{ scale: 0.4, opacity: 0, y: 30 }}
@@ -250,14 +332,14 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
         )}
       </AnimatePresence>
 
-      {/* SCENE 3 — Magical Heart Balloon Pop Burst + Flash */}
+      {/* SCENE 3 — Heart Balloon Pop Burst + Flash (preserved) */}
       <AnimatePresence>
         {phase === 'pop' && (
           <motion.div
             key="pop-scene"
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
-            className="pointer-events-none relative flex h-full w-full items-center justify-center"
+            className="pointer-events-none relative flex h-full w-full items-center justify-center bg-[#1c072b]"
           >
             <motion.div
               initial={{ opacity: 0 }}
@@ -306,50 +388,122 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
         )}
       </AnimatePresence>
 
-      {/* SCENE 4 & 5 — True Three.js 3D Birthday World */}
+      {/* SCENE 4 & 5 — Photorealistic Luxury Birthday Room */}
       <AnimatePresence>
         {phase === 'celebration' && (
           <motion.div
             key="celebration-scene"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.6 }}
-            className="relative flex h-full w-full flex-col items-center justify-between px-4 py-7 text-center sm:py-10"
+            transition={{ duration: 0.65 }}
+            className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden"
           >
-            {/* Full-Viewport Three.js 3D Scene (Glass Heart Balloon, Cake, Gifts, Roses) */}
-            <BirthdayWorld3D />
+            {/* Full-bleed softly blurred backdrop so portrait & ultrawide screens stay seamless */}
+            <div
+              aria-hidden="true"
+              style={{ backgroundImage: `url('${SITE_ASSETS.luxuryBirthdayRoom}')` }}
+              className="pointer-events-none fixed inset-0 scale-110 bg-cover bg-center bg-no-repeat blur-xl brightness-55"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none fixed inset-0 bg-gradient-to-b from-[#170624]/85 via-transparent to-[#14051f]/90"
+            />
 
-            {/* Subtle Falling Golden Confetti */}
-            {!prefersReducedMotion && (
-              <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-10 overflow-hidden">
-                {GOLD_CONFETTI.map((c) => (
-                  <motion.span
-                    key={c.id}
-                    style={{ left: c.left, top: '-20px', backgroundColor: c.color }}
-                    animate={{
-                      y: ['0vh', '108vh'],
-                      x: [0, c.id % 2 === 0 ? 22 : -22, 0],
-                      rotate: [0, 360],
-                      rotateX: [0, 260],
-                      opacity: [0, 0.85, 0.8, 0],
-                    }}
-                    transition={{
-                      duration: c.duration,
-                      delay: c.delay,
-                      repeat: Infinity,
-                      ease: 'linear',
-                    }}
-                    className="absolute h-2.5 w-1.5 rounded-sm shadow-[0_0_8px_rgba(253,230,138,0.5)]"
-                  />
+            {/* Crisp Centered 16:9 Photorealistic Room + Pixel-Locked Candle Flames */}
+            <div className="pointer-events-none fixed inset-0 flex items-center justify-center">
+              <div className="relative aspect-video w-full max-w-[1600px]">
+                <img
+                  src={SITE_ASSETS.luxuryBirthdayRoom}
+                  alt="Luxury romantic birthday celebration table with cake, candles, roses, and gift boxes"
+                  className="block h-full w-full select-none object-cover shadow-[0_0_80px_rgba(0,0,0,0.6)]"
+                />
+
+                {/* Subtle top vignette for crisp typography contrast */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-[34%] bg-gradient-to-b from-[#14051f]/80 via-[#14051f]/35 to-transparent"
+                />
+
+                {/* 3 Realistic Animated Candle Flames locked to the 3 candle wick tips */}
+                {CANDLE_WICKS.map((wick) => (
+                  <div
+                    key={wick.id}
+                    style={{ left: wick.left, top: wick.top }}
+                    className="absolute -translate-x-1/2 -translate-y-full"
+                  >
+                    <AnimatePresence mode="wait">
+                      {candleState === 'lit' ? (
+                        <motion.div
+                          key="flame"
+                          initial={{ opacity: 0, scale: 0.4 }}
+                          animate={{
+                            opacity: 1,
+                            scale: prefersReducedMotion
+                              ? 1
+                              : [1, 1.1, 0.96, 1.08, 1],
+                            rotate: prefersReducedMotion ? 0 : [-2, 2, -1.5, 2, -2],
+                          }}
+                          exit={{ opacity: 0, scale: 0.15, y: -6 }}
+                          transition={{
+                            opacity: { duration: 0.35 },
+                            scale: {
+                              duration: 0.9 + wick.delay,
+                              repeat: Infinity,
+                              ease: 'easeInOut',
+                            },
+                            rotate: {
+                              duration: 1.1 + wick.delay,
+                              repeat: Infinity,
+                              ease: 'easeInOut',
+                            },
+                          }}
+                          className="relative flex items-center justify-center"
+                        >
+                          {/* Soft warm halo */}
+                          <span className="absolute h-9 w-9 rounded-full bg-amber-300/35 blur-md sm:h-11 sm:w-11" />
+                          {/* Outer teardrop flame */}
+                          <span className="relative h-5 w-2.5 rounded-full bg-gradient-to-t from-sky-300/70 via-amber-400 to-yellow-100 shadow-[0_0_16px_rgba(251,191,36,0.95)] sm:h-6 sm:w-3" />
+                        </motion.div>
+                      ) : (
+                        <motion.div
+                          key="smoke"
+                          initial={{ opacity: 0.75, y: 0, scale: 0.6 }}
+                          animate={{ opacity: 0, y: -42, x: 8, scale: 2.1 }}
+                          transition={{ duration: 1.9, ease: 'easeOut' }}
+                          className="h-4 w-4 rounded-full bg-pink-100/55 blur-[3px]"
+                        />
+                      )}
+                    </AnimatePresence>
+                  </div>
                 ))}
-              </div>
-            )}
 
-            {/* Top Typography — Clear Above the 3D Hero Heart & Cake */}
-            <div className="relative z-20 flex max-w-3xl flex-col items-center">
+                {/* Soft atmospheric golden light motes */}
+                {!prefersReducedMotion &&
+                  AMBIENT_DUST.map((mote) => (
+                    <motion.span
+                      key={mote.id}
+                      style={{ left: mote.left, top: mote.top }}
+                      animate={{
+                        y: [0, -14, 0],
+                        opacity: [0.15, 0.75, 0.15],
+                      }}
+                      transition={{
+                        duration: mote.duration,
+                        delay: mote.delay,
+                        repeat: Infinity,
+                        ease: 'easeInOut',
+                      }}
+                      className="absolute h-1.5 w-1.5 rounded-full bg-amber-200 shadow-[0_0_10px_rgba(253,230,138,0.9)]"
+                    />
+                  ))}
+              </div>
+            </div>
+
+            {/* Top Typography — Calm Dark Twilight Space Above the Cake */}
+            <div className="relative z-20 flex max-w-3xl flex-col items-center px-5 pt-7 text-center sm:pt-10">
               <h1
                 aria-label="HAPPY BIRTHDAY"
-                className="font-handwritten glow-pink-text inline-flex flex-wrap items-center justify-center text-4xl leading-none font-bold tracking-wide text-cream drop-shadow-[0_10px_28px_rgba(236,72,153,0.45)] sm:text-6xl"
+                className="font-handwritten inline-flex flex-wrap items-center justify-center text-4xl leading-none font-bold tracking-wide text-cream drop-shadow-[0_6px_22px_rgba(0,0,0,0.75)] sm:text-6xl"
               >
                 {HEADING_LETTERS.map((char, idx) => (
                   <motion.span
@@ -357,13 +511,13 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
                     initial={
                       prefersReducedMotion
                         ? { opacity: 1 }
-                        : { opacity: 0, y: 20, rotateX: 45, scale: 0.9 }
+                        : { opacity: 0, y: 16 }
                     }
-                    animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
+                    animate={{ opacity: 1, y: 0 }}
                     transition={{
-                      delay: prefersReducedMotion ? 0 : 0.35 + idx * 0.04,
+                      delay: prefersReducedMotion ? 0 : 0.25 + idx * 0.038,
                       duration: 0.4,
-                      ease: [0.22, 1, 0.36, 1],
+                      ease: 'easeOut',
                     }}
                     className={`inline-block ${char === ' ' ? 'w-2.5 sm:w-4' : ''}`}
                   >
@@ -371,66 +525,69 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
                   </motion.span>
                 ))}
                 <motion.span
-                  initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.4 }}
+                  initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.5 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  transition={{
-                    delay: prefersReducedMotion ? 0 : 1.0,
-                    type: 'spring',
-                    stiffness: 260,
-                    damping: 16,
-                  }}
-                  className="ml-2 inline-flex items-center align-middle"
+                  transition={{ delay: prefersReducedMotion ? 0 : 0.9, duration: 0.35 }}
+                  className="ml-2 inline-flex items-center"
                 >
-                  <Heart className="h-7 w-7 fill-rose-400 text-rose-200 drop-shadow-[0_0_16px_rgba(251,113,133,0.85)] sm:h-10 sm:w-10" />
+                  <Heart className="h-7 w-7 fill-rose-400 text-rose-200 drop-shadow-[0_0_12px_rgba(251,113,133,0.85)] sm:h-9 sm:w-9" />
                 </motion.span>
               </h1>
 
               <motion.p
-                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  delay: prefersReducedMotion ? 0 : 1.15,
-                  duration: 0.55,
-                  ease: 'easeOut',
-                }}
-                className="font-serif-romantic glow-gold-text mt-2 text-xl tracking-wide text-amber-200 italic sm:text-3xl"
+                transition={{ delay: prefersReducedMotion ? 0 : 1.05, duration: 0.55 }}
+                className="font-serif-romantic mt-2 text-xl tracking-wide text-amber-200 italic drop-shadow-[0_4px_14px_rgba(0,0,0,0.8)] sm:text-2xl"
               >
                 Today is your special day! ✨
               </motion.p>
             </div>
 
-            {/* Bottom Premium 3D CTA */}
-            <motion.button
-              type="button"
-              initial={
-                prefersReducedMotion
-                  ? { opacity: 1 }
-                  : { opacity: 0, y: 20, scale: 0.92 }
-              }
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{
-                delay: prefersReducedMotion ? 0 : 1.45,
-                type: 'spring',
-                stiffness: 230,
-                damping: 18,
-              }}
-              whileHover={
-                prefersReducedMotion ? undefined : { y: -3, scale: 1.04 }
-              }
-              whileTap={
-                prefersReducedMotion ? undefined : { y: 1, scale: 0.97 }
-              }
-              onClick={handleEnterClick}
-              className="relative z-20 cursor-pointer overflow-hidden rounded-full border border-amber-200/60 bg-gradient-to-r from-rose-500 via-pink-500 to-amber-400 px-9 py-3.5 text-sm font-bold tracking-wide text-white shadow-[0_6px_0_rgba(131,24,67,0.75),0_18px_40px_rgba(236,72,153,0.5)] transition hover:shadow-[0_6px_0_rgba(131,24,67,0.75),0_22px_48px_rgba(251,191,36,0.5)] sm:px-10 sm:py-4 sm:text-base"
-            >
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-4 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/80 to-transparent"
-              />
-              <span className="relative z-10 inline-flex items-center gap-2">
+            {/* Bottom Interactive Controls */}
+            <div className="relative z-20 flex flex-col items-center gap-3 px-4 pb-6 sm:flex-row sm:gap-4 sm:pb-9">
+              <motion.button
+                type="button"
+                disabled={candleState === 'blown'}
+                whileHover={
+                  prefersReducedMotion || candleState === 'blown'
+                    ? undefined
+                    : { y: -2, scale: 1.03 }
+                }
+                whileTap={
+                  prefersReducedMotion || candleState === 'blown'
+                    ? undefined
+                    : { scale: 0.97 }
+                }
+                onClick={handleBlowCandles}
+                className={`rounded-full border border-amber-200/55 bg-gradient-to-r from-amber-500 via-rose-500 to-pink-500 px-7 py-3 text-sm font-bold text-white shadow-[0_8px_24px_rgba(236,72,153,0.45)] transition sm:text-base ${
+                  candleState === 'blown'
+                    ? 'cursor-default opacity-65'
+                    : 'cursor-pointer hover:shadow-[0_10px_28px_rgba(251,191,36,0.5)]'
+                }`}
+              >
+                {candleState === 'blown' ? 'Wish Made ✨' : 'Blow the Candle 🎂'}
+              </motion.button>
+
+              <motion.button
+                type="button"
+                whileHover={prefersReducedMotion ? undefined : { y: -2, scale: 1.03 }}
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+                onClick={handleEnterClick}
+                className="cursor-pointer rounded-full border border-pink-200/45 bg-black/45 px-7 py-3 text-sm font-bold text-cream backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition hover:bg-white/18 sm:text-base"
+              >
                 Enter Your Birthday World ❤️
-              </span>
-            </motion.button>
+              </motion.button>
+            </div>
+
+            <audio
+              ref={audioRef}
+              src={SITE_ASSETS.birthdayAudio}
+              preload="auto"
+              loop
+              playsInline
+              className="hidden"
+            />
           </motion.div>
         )}
       </AnimatePresence>
