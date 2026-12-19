@@ -66,6 +66,7 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
   const prefersReducedMotion = Boolean(useReducedMotion());
   const [phase, setPhase] = useState<RevealPhase>('arrow');
   const [isExiting, setIsExiting] = useState(false);
+  const [parallax, setParallax] = useState({ x: 0, y: 0 });
 
   const timersRef = useRef<number[]>([]);
   const popTriggeredRef = useRef(false);
@@ -498,81 +499,130 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
               </div>
             )}
 
-            {/* Centered Birthday Message */}
+            {/* Editorial Two-Column Reveal: Left 60% Message, Right 40% Seamless Portrait */}
             <motion.div
-              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.9, y: 20 }}
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.96, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ type: 'spring', stiffness: 220, damping: 20 }}
-              className="relative z-10 flex max-w-2xl flex-col items-center"
+              transition={{ type: 'spring', stiffness: 210, damping: 22 }}
+              onPointerMove={(e) => {
+                if (prefersReducedMotion) return;
+                const nx = e.clientX / window.innerWidth - 0.5;
+                const ny = e.clientY / window.innerHeight - 0.5;
+                setParallax({ x: nx * 12, y: ny * 8 });
+              }}
+              className="relative z-10 mx-auto grid max-h-[94dvh] w-full max-w-6xl grid-cols-1 items-center gap-5 overflow-y-auto px-5 py-6 text-center lg:grid-cols-[3fr_2fr] lg:gap-x-10 lg:gap-y-4 lg:px-10 lg:text-left"
             >
-              {/* Soft Beating Heart */}
+              {/* LEFT (60%) — Birthday Heading & Message */}
+              <div className="order-1 flex flex-col items-center lg:col-start-1 lg:row-start-1 lg:items-start lg:self-end">
+                {/* Soft Beating Heart */}
+                <motion.div
+                  animate={
+                    prefersReducedMotion
+                      ? undefined
+                      : { scale: [1, 1.15, 1, 1.09, 1] }
+                  }
+                  transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                  className="mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-pink-200/40 bg-pink-500/20 shadow-[0_0_32px_rgba(236,72,153,0.55)] backdrop-blur-sm sm:h-16 sm:w-16"
+                >
+                  <Heart className="h-7 w-7 fill-rose-400 text-rose-100 sm:h-8 sm:w-8" />
+                </motion.div>
+
+                <h1
+                  aria-label="HAPPY BIRTHDAY"
+                  className="font-handwritten glow-pink-text inline-flex flex-wrap items-center justify-center text-4xl leading-tight font-bold tracking-wide text-cream drop-shadow-[0_10px_28px_rgba(236,72,153,0.5)] sm:text-6xl lg:justify-start xl:text-7xl"
+                >
+                  {HEADING_LETTERS.map((char, idx) => (
+                    <motion.span
+                      key={`${char}-${idx}`}
+                      initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{
+                        delay: prefersReducedMotion ? 0 : 0.15 + idx * 0.04,
+                        duration: 0.4,
+                        ease: 'easeOut',
+                      }}
+                      className={`inline-block ${char === ' ' ? 'w-2.5 sm:w-4' : ''}`}
+                    >
+                      {char === ' ' ? '\u00A0' : char}
+                    </motion.span>
+                  ))}
+                  <motion.span
+                    initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.4 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: prefersReducedMotion ? 0 : 0.8, type: 'spring' }}
+                    className="ml-2 inline-flex items-center"
+                  >
+                    <Heart className="h-8 w-8 fill-rose-400 text-rose-200 sm:h-10 sm:w-10" />
+                  </motion.span>
+                </h1>
+
+                <motion.p
+                  initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: prefersReducedMotion ? 0 : 0.9, duration: 0.6 }}
+                  className="font-serif-romantic glow-gold-text mt-3 max-w-xl text-lg leading-relaxed text-amber-100 italic sm:text-2xl lg:text-[28px]"
+                >
+                  Today is your special day! You deserve all the happiness, love and beautiful moments in the world. ✨
+                </motion.p>
+              </div>
+
+              {/* RIGHT (40%) — Seamless Portrait Blended Directly Into Background */}
               <motion.div
-                animate={
-                  prefersReducedMotion
-                    ? undefined
-                    : { scale: [1, 1.15, 1, 1.09, 1] }
-                }
-                transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-                className="mb-5 flex h-16 w-16 items-center justify-center rounded-full border border-pink-200/40 bg-pink-500/20 shadow-[0_0_32px_rgba(236,72,153,0.55)] backdrop-blur-sm"
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 26, scale: 0.96 }}
+                animate={{
+                  opacity: 1,
+                  y: prefersReducedMotion ? 0 : parallax.y * 0.45,
+                  x: prefersReducedMotion ? 0 : parallax.x * 0.45,
+                  scale: 1,
+                }}
+                transition={{
+                  opacity: { delay: 0.35, duration: 0.9, ease: 'easeOut' },
+                  scale: { delay: 0.35, duration: 0.9, ease: 'easeOut' },
+                  x: { duration: 0.35, ease: 'easeOut' },
+                  y: { duration: 0.35, ease: 'easeOut' },
+                }}
+                className="order-2 relative mx-auto flex w-full max-w-[235px] items-center justify-center sm:max-w-[280px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-[350px]"
               >
-                <Heart className="h-8 w-8 fill-rose-400 text-rose-100" />
+                {/* Soft ambient warm pink/golden glow matching background */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-6 -z-10 rounded-full bg-[radial-gradient(circle,rgba(244,114,182,0.28),rgba(251,191,36,0.14)_45%,transparent_72%)] blur-2xl"
+                />
+
+                <img
+                  src={SITE_ASSETS.birthdayPortrait}
+                  alt="Birthday portrait"
+                  draggable={false}
+                  style={{
+                    maskImage:
+                      'radial-gradient(ellipse 76% 80% at 50% 42%, black 52%, transparent 100%)',
+                    WebkitMaskImage:
+                      'radial-gradient(ellipse 76% 80% at 50% 42%, black 52%, transparent 100%)',
+                  }}
+                  className="block max-h-[42dvh] w-full select-none object-cover object-[center_18%] lg:max-h-[72dvh]"
+                />
               </motion.div>
 
-              <h1
-                aria-label="HAPPY BIRTHDAY"
-                className="font-handwritten glow-pink-text inline-flex flex-wrap items-center justify-center text-5xl leading-tight font-bold tracking-wide text-cream drop-shadow-[0_10px_28px_rgba(236,72,153,0.5)] sm:text-7xl"
-              >
-                {HEADING_LETTERS.map((char, idx) => (
-                  <motion.span
-                    key={`${char}-${idx}`}
-                    initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                      delay: prefersReducedMotion ? 0 : 0.15 + idx * 0.04,
-                      duration: 0.4,
-                      ease: 'easeOut',
-                    }}
-                    className={`inline-block ${char === ' ' ? 'w-3 sm:w-4' : ''}`}
-                  >
-                    {char === ' ' ? '\u00A0' : char}
-                  </motion.span>
-                ))}
-                <motion.span
-                  initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.4 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: prefersReducedMotion ? 0 : 0.8, type: 'spring' }}
-                  className="ml-2 inline-flex items-center"
+              {/* Single Responsive CTA — Below Portrait on Mobile, Below Message on Desktop */}
+              <div className="order-3 flex justify-center lg:col-start-1 lg:row-start-2 lg:justify-start lg:self-start">
+                <motion.button
+                  type="button"
+                  initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 18, scale: 0.92 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{
+                    delay: prefersReducedMotion ? 0 : 1.2,
+                    type: 'spring',
+                    stiffness: 230,
+                    damping: 18,
+                  }}
+                  whileHover={prefersReducedMotion ? undefined : { y: -3, scale: 1.04 }}
+                  whileTap={prefersReducedMotion ? undefined : { y: 1, scale: 0.97 }}
+                  onClick={handleEnterClick}
+                  className="cta-glow-btn mt-1 cursor-pointer rounded-full px-8 py-3.5 text-sm font-bold tracking-wide text-white shadow-[0_12px_36px_rgba(236,72,153,0.5)] sm:px-9 sm:py-4 sm:text-base lg:mt-4 lg:text-lg"
                 >
-                  <Heart className="h-9 w-9 fill-rose-400 text-rose-200 sm:h-11 sm:w-11" />
-                </motion.span>
-              </h1>
-
-              <motion.p
-                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: prefersReducedMotion ? 0 : 0.9, duration: 0.6 }}
-                className="font-serif-romantic glow-gold-text mt-4 max-w-xl text-xl leading-relaxed text-amber-100 italic sm:text-3xl"
-              >
-                Today is your special day! You deserve all the happiness, love and beautiful moments in the world. ✨
-              </motion.p>
-
-              <motion.button
-                type="button"
-                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 18, scale: 0.92 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{
-                  delay: prefersReducedMotion ? 0 : 1.25,
-                  type: 'spring',
-                  stiffness: 230,
-                  damping: 18,
-                }}
-                whileHover={prefersReducedMotion ? undefined : { y: -3, scale: 1.04 }}
-                whileTap={prefersReducedMotion ? undefined : { y: 1, scale: 0.97 }}
-                onClick={handleEnterClick}
-                className="cta-glow-btn mt-10 cursor-pointer rounded-full px-9 py-4 text-base font-bold tracking-wide text-white shadow-[0_12px_36px_rgba(236,72,153,0.5)] sm:text-lg"
-              >
-                Enter Your Birthday World ❤️
-              </motion.button>
+                  Enter Your Birthday World ❤️
+                </motion.button>
+              </div>
             </motion.div>
           </motion.div>
         )}
