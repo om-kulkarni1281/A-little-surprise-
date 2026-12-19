@@ -126,27 +126,24 @@ describe('Birthday Surprise 8-Page Journey', () => {
 
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Continue →/i }));
 
-    // PAGE 4: Interactive 3D Memory Gallery (no heart indicator)
+    // PAGE 4: 3D Memory Universe (no heart indicator)
     await waitFor(() => {
       expect(screen.getByText(/Every Picture Holds a Little Piece of Us/i)).toBeInTheDocument();
     });
     expect(screen.queryByRole('progressbar', { name: /Love quiz progress/i })).not.toBeInTheDocument();
     expect(screen.getByText(/Some moments become memories, but some memories stay forever\./i)).toBeInTheDocument();
 
-    // Rotate 3D carousel controls & pause/resume
-    fireEvent.click(screen.getByRole('button', { name: /Rotate gallery next/i }));
-    await waitFor(() => {
-      expect(screen.getByText('02 / 07')).toBeInTheDocument();
-    });
-    fireEvent.click(screen.getByRole('button', { name: /Pause 3D rotation/i }));
-    expect(screen.getByRole('button', { name: /Resume 3D rotation/i })).toBeInTheDocument();
+    // Pause/Resume orbit control
+    fireEvent.click(screen.getByRole('button', { name: /Pause 3D orbit/i }));
+    expect(screen.getByRole('button', { name: /Resume 3D orbit/i })).toBeInTheDocument();
 
     // Open lightbox on first photo
     fireEvent.click(screen.getAllByAltText(/That smile & the little flower in your hair/i)[0]);
-    expect(screen.getByText('1 / 7')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Next memory/i }));
-    expect(screen.getByText('2 / 7')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Close photo lightbox/i }));
+    const lightbox = screen.getByRole('dialog');
+    expect(within(lightbox).getByText('1 / 7')).toBeInTheDocument();
+    fireEvent.click(within(lightbox).getByRole('button', { name: /Next memory/i }));
+    expect(within(lightbox).getByText('2 / 7')).toBeInTheDocument();
+    fireEvent.click(within(lightbox).getByRole('button', { name: /Close photo lightbox/i }));
 
     fireEvent.click(screen.getByRole('button', { name: /Next Surprise →/i }));
 
