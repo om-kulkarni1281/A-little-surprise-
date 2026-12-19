@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, useReducedMotion, useSpring } from 'framer-motion';
 
 export const RomanticCursor: React.FC = () => {
@@ -22,7 +23,9 @@ export const RomanticCursor: React.FC = () => {
       x.set(e.clientX);
       y.set(e.clientY);
       const target = e.target as HTMLElement | null;
-      setIsInteractive(Boolean(target?.closest('button, a, [role="button"]')));
+      setIsInteractive(
+        Boolean(target?.closest('button, a, [role="button"], .cursor-pointer'))
+      );
     };
 
     const handleLeave = () => setVisible(false);
@@ -37,15 +40,16 @@ export const RomanticCursor: React.FC = () => {
 
   if (!enabled || !visible) return null;
 
-  return (
+  return createPortal(
     <motion.div
       aria-hidden="true"
       style={{ x, y }}
       animate={{ scale: isInteractive ? 1.55 : 1, opacity: 1 }}
       transition={{ duration: 0.18 }}
-      className="pointer-events-none fixed left-0 top-0 z-[150] -translate-x-1/2 -translate-y-1/2"
+      className="pointer-events-none fixed left-0 top-0 z-[250] -translate-x-1/2 -translate-y-1/2"
     >
       <div className="h-7 w-7 rounded-full border border-amber-200/65 bg-pink-400/15 shadow-[0_0_16px_rgba(244,114,182,0.5)] backdrop-blur-[1px]" />
-    </motion.div>
+    </motion.div>,
+    document.body
   );
 };
