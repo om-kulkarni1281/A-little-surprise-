@@ -66,58 +66,38 @@ function parseHashPage(): { page: PageNumber | null; isInvalid: boolean } {
   return { page: matched, isInvalid: matched === null };
 }
 
-function cleanupLegacyLocalStorage(): void {
+function cleanupLegacyUnlockFlags(): void {
   try {
     window.localStorage.removeItem(ENTRANCE_UNLOCKED_KEY);
     window.localStorage.removeItem(STORAGE_KEY);
+    window.sessionStorage.removeItem(ENTRANCE_UNLOCKED_KEY);
   } catch {
     // Ignore storage errors
   }
 }
 
-function loadEntranceUnlocked(): boolean {
-  cleanupLegacyLocalStorage();
-  try {
-    return window.sessionStorage.getItem(ENTRANCE_UNLOCKED_KEY) === 'true';
-  } catch {
-    return false;
-  }
-}
-
-function saveEntranceUnlocked(unlocked: boolean): void {
-  try {
-    if (unlocked) {
-      window.sessionStorage.setItem(ENTRANCE_UNLOCKED_KEY, 'true');
-    } else {
-      window.sessionStorage.removeItem(ENTRANCE_UNLOCKED_KEY);
-    }
-  } catch {
-    // Ignore storage quota errors
-  }
-}
-
 function loadInitialState(): PersistedState {
-  const entranceUnlocked = loadEntranceUnlocked();
+  cleanupLegacyUnlockFlags();
   try {
     const raw = window.sessionStorage.getItem(STORAGE_KEY);
     const parsed: PersistedState = raw
-      ? { ...DEFAULT_STATE, ...JSON.parse(raw), entranceUnlocked }
-      : { ...DEFAULT_STATE, entranceUnlocked };
+      ? { ...DEFAULT_STATE, ...JSON.parse(raw), entranceUnlocked: false }
+      : { ...DEFAULT_STATE, entranceUnlocked: false };
     const { page, isInvalid } = parseHashPage();
     if (isInvalid) {
-      return { ...parsed, currentPage: 1, entranceUnlocked };
+      return { ...parsed, currentPage: 1, entranceUnlocked: false };
     }
     if (page) {
       return {
         ...parsed,
         currentPage: page,
         maxReachedPage: page > parsed.maxReachedPage ? page : parsed.maxReachedPage,
-        entranceUnlocked,
+        entranceUnlocked: false,
       };
     }
     return parsed;
   } catch {
-    return { ...DEFAULT_STATE, entranceUnlocked };
+    return { ...DEFAULT_STATE, entranceUnlocked: false };
   }
 }
 
@@ -141,13 +121,12 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   const [state, setState] = useState<PersistedState>(loadInitialState);
 
-  // Persist journey state
+  // Persist journey progress (never persist entranceUnlocked so every load/refresh starts at the Secret Invitation)
   useEffect(() => {
     try {
-      window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      if (state.entranceUnlocked) {
-        saveEntranceUnlocked(true);
-      }
+      const { entranceUnlocked: _ignore, ...progress } = state;
+      void _ignore;
+      window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
     } catch {
       // Ignore storage quota errors
     }
@@ -192,7 +171,6 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   const unlockEntrance = useCallback(() => {
-    saveEntranceUnlocked(true);
     setState((prev) =>
       prev.entranceUnlocked ? prev : { ...prev, entranceUnlocked: true }
     );
@@ -249,10 +227,8 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   const resetJourney = useCallback(() => {
-    setState((prev) => ({
-      ...DEFAULT_STATE,
-      entranceUnlocked: prev.entranceUnlocked,
-    }));
+    cleanupLegacyUnlockFlags();
+    setState({ ...DEFAULT_STATE, entranceUnlocked: false });
   }, []);
 
   return (

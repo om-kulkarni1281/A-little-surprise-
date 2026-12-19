@@ -75,7 +75,7 @@ function unlockWithCinematicReveal() {
   vi.useRealTimers();
   expect(screen.getByText(/Today is your special day!/i)).toBeInTheDocument();
   fireEvent.click(
-    screen.getByRole('button', { name: /OPEN YOUR SURPRISE ❤️/i })
+    screen.getByRole('button', { name: /Enter Your Birthday World ❤️/i })
   );
 }
 
@@ -429,14 +429,16 @@ describe('Birthday Surprise 8-Page Journey', () => {
     expect(playSpy2).not.toHaveBeenCalled();
   }, 15000);
 
-  it('persists 2906 unlock in sessionStorage across refresh, clears legacy localStorage, and locks on new session', async () => {
-    // Simulate legacy localStorage flag from prior builds -> must be ignored & cleaned up
+  it('always shows Secret Invitation on initial load/refresh, ignores legacy flags, and unlocks with 2906', async () => {
+    // Simulate legacy localStorage & sessionStorage flags from prior builds -> must be ignored & cleaned up
     window.localStorage.setItem('birthday-surprise-entrance-unlocked-v1', 'true');
     window.localStorage.setItem('birthday-surprise-journey-v1', JSON.stringify({ entranceUnlocked: true }));
+    sessionStorage.setItem('birthday-surprise-entrance-unlocked-v1', 'true');
 
     const { unmount } = render(<App />);
     expect(screen.getByText(/A Little Secret Before We Begin/i)).toBeInTheDocument();
     expect(window.localStorage.getItem('birthday-surprise-entrance-unlocked-v1')).toBeNull();
+    expect(sessionStorage.getItem('birthday-surprise-entrance-unlocked-v1')).toBeNull();
 
     // Keypad Backspace & Clear + wrong digit order check
     fireEvent.click(screen.getByRole('button', { name: 'Digit 2' }));
@@ -463,19 +465,9 @@ describe('Birthday Surprise 8-Page Journey', () => {
     await waitFor(() => {
       expect(screen.getByText(/Happy Birthday, My Love!/i)).toBeInTheDocument();
     });
-    expect(sessionStorage.getItem('birthday-surprise-entrance-unlocked-v1')).toBe('true');
 
-    // Simulate browser refresh within the same session -> stays unlocked
+    // Simulate browser refresh / direct reopen -> MUST show Secret Invitation again
     unmount();
-    const remounted = render(<App />);
-    await waitFor(() => {
-      expect(screen.getByText(/Happy Birthday, My Love!/i)).toBeInTheDocument();
-    });
-    expect(screen.queryByText(/A Little Secret Before We Begin/i)).not.toBeInTheDocument();
-
-    // Simulate closing browser and starting a new session (sessionStorage cleared) -> locked again
-    remounted.unmount();
-    sessionStorage.clear();
     render(<App />);
     expect(screen.getByText(/A Little Secret Before We Begin/i)).toBeInTheDocument();
   });
