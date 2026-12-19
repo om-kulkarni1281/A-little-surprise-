@@ -54,6 +54,28 @@ beforeEach(() => {
   );
 });
 
+function unlockWithCinematicReveal() {
+  vi.useFakeTimers();
+  fireEvent.click(screen.getByRole('button', { name: 'Digit 2' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Digit 9' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Digit 0' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Digit 6' }));
+  act(() => {
+    vi.advanceTimersByTime(500); // Keypad fade-out -> arrow scene
+  });
+  act(() => {
+    vi.advanceTimersByTime(1650); // Arrow flight -> balloon pop
+  });
+  act(() => {
+    vi.advanceTimersByTime(700); // Pop -> celebration screen
+  });
+  vi.useRealTimers();
+  expect(screen.getByText(/Today is your special day!/i)).toBeInTheDocument();
+  fireEvent.click(
+    screen.getByRole('button', { name: /Enter Your Birthday World ❤️/i })
+  );
+}
+
 describe('Birthday Surprise 8-Page Journey', () => {
   it('navigates sequentially through all 8 pages and completes all key interactions', async () => {
     render(<App />);
@@ -71,14 +93,8 @@ describe('Birthday Surprise 8-Page Journey', () => {
     });
     expect(screen.getByText(/A Little Secret Before We Begin/i)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Digit 2' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Digit 9' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Digit 0' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Digit 6' }));
-    act(() => {
-      vi.advanceTimersByTime(650);
-    });
     vi.useRealTimers();
+    unlockWithCinematicReveal();
 
     // PAGE 1: Birthday Welcome (no heart indicator)
     await waitFor(() => {
@@ -296,14 +312,8 @@ describe('Birthday Surprise 8-Page Journey', () => {
     window.location.hash = '#/our-memories';
     render(<App />);
     vi.useFakeTimers();
-    fireEvent.click(screen.getByRole('button', { name: 'Digit 2' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Digit 9' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Digit 0' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Digit 6' }));
-    act(() => {
-      vi.advanceTimersByTime(650);
-    });
     vi.useRealTimers();
+    unlockWithCinematicReveal();
     await waitFor(() => {
       expect(screen.getByText(/Every Picture Holds a Little Piece of Us/i)).toBeInTheDocument();
     });
@@ -332,14 +342,8 @@ describe('Birthday Surprise 8-Page Journey', () => {
     window.location.hash = '#/choose-your-gift';
     render(<App />);
     vi.useFakeTimers();
-    fireEvent.click(screen.getByRole('button', { name: 'Digit 2' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Digit 9' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Digit 0' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Digit 6' }));
-    act(() => {
-      vi.advanceTimersByTime(650);
-    });
     vi.useRealTimers();
+    unlockWithCinematicReveal();
 
     await waitFor(() => {
       expect(screen.getByText(/Pick a Gift for You/i)).toBeInTheDocument();
@@ -450,14 +454,8 @@ describe('Birthday Surprise 8-Page Journey', () => {
     });
 
     // Unlock with 2906
-    fireEvent.click(screen.getByRole('button', { name: 'Digit 2' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Digit 9' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Digit 0' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Digit 6' }));
-    act(() => {
-      vi.advanceTimersByTime(650);
-    });
     vi.useRealTimers();
+    unlockWithCinematicReveal();
 
     await waitFor(() => {
       expect(screen.getByText(/Happy Birthday, My Love!/i)).toBeInTheDocument();

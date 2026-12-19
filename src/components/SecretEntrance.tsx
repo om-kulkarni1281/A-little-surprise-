@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Delete, Heart, Lock, Unlock } from 'lucide-react';
+import { CinematicUnlockReveal } from './CinematicUnlockReveal';
 import { Tilt3DCard } from './Tilt3DCard';
 import { useJourney } from '../context/JourneyContext';
 import { SECRET_ENTRANCE_CONTENT } from '../data/content';
@@ -12,6 +13,7 @@ export const SecretEntrance: React.FC = () => {
   const [digits, setDigits] = useState('');
   const [errorShake, setErrorShake] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
+  const [showReveal, setShowReveal] = useState(false);
   const timeoutRef = useRef<number | null>(null);
 
   const clearPendingTimeout = useCallback(() => {
@@ -53,8 +55,8 @@ export const SecretEntrance: React.FC = () => {
           setUnlocked(true);
           clearPendingTimeout();
           timeoutRef.current = window.setTimeout(() => {
-            unlockEntrance();
-          }, 550);
+            setShowReveal(true);
+          }, 420);
         } else {
           setErrorShake(true);
           clearPendingTimeout();
@@ -65,7 +67,7 @@ export const SecretEntrance: React.FC = () => {
         }
       }
     },
-    [digits, unlocked, errorShake, verifyPasscode, unlockEntrance, clearPendingTimeout]
+    [digits, unlocked, errorShake, verifyPasscode, clearPendingTimeout]
   );
 
   useEffect(() => {
@@ -90,8 +92,12 @@ export const SecretEntrance: React.FC = () => {
       <Tilt3DCard maxTilt={5} className="w-full">
         <motion.div
           initial={{ opacity: 0, scale: 0.92, rotateX: 10 }}
-          animate={{ opacity: 1, scale: 1, rotateX: 0 }}
-          transition={{ duration: 0.55, ease: 'easeOut' }}
+          animate={
+            unlocked
+              ? { opacity: 0, scale: 0.9, rotateX: -6 }
+              : { opacity: 1, scale: 1, rotateX: 0 }
+          }
+          transition={{ duration: 0.45, ease: 'easeOut' }}
           style={{ transformStyle: 'preserve-3d' }}
           className="glass-card relative flex w-full flex-col items-center rounded-3xl px-6 py-8 sm:px-8"
         >
@@ -178,6 +184,8 @@ export const SecretEntrance: React.FC = () => {
           </div>
         </motion.div>
       </Tilt3DCard>
+
+      {showReveal && <CinematicUnlockReveal onEnter={unlockEntrance} />}
     </section>
   );
 };
