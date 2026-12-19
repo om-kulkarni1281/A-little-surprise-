@@ -99,20 +99,14 @@ describe('Birthday Surprise 8-Page Journey', () => {
     vi.useRealTimers();
     unlockWithCinematicReveal();
 
-    // PAGE 1: Birthday Welcome (no heart indicator)
-    await waitFor(() => {
-      expect(screen.getByText(/Happy Birthday, My Love!/i)).toBeInTheDocument();
-    });
-    expect(screen.queryByRole('progressbar', { name: /Love quiz progress/i })).not.toBeInTheDocument();
-    const bgLayer = document.querySelector('.romantic-bg-layer');
-    expect(bgLayer).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /OPEN YOUR SURPRISE/i }));
-
-    // PAGE 2: The Cute Question (no heart indicator)
+    // PAGE 2: The Cute Question (enters directly from Birthday Reveal, no old welcome homepage)
     await waitFor(() => {
       expect(screen.getByText(/Do You Love Me\?/i)).toBeInTheDocument();
     });
+    expect(screen.queryByText(/Happy Birthday, My Love!/i)).not.toBeInTheDocument();
     expect(screen.queryByRole('progressbar', { name: /Love quiz progress/i })).not.toBeInTheDocument();
+    const bgLayer = document.querySelector('.romantic-bg-layer');
+    expect(bgLayer).toBeInTheDocument();
 
     const noBtn = screen.getByRole('button', { name: /No \(playful dodging button\)/i });
     fireEvent.mouseEnter(noBtn);
@@ -330,15 +324,15 @@ describe('Birthday Surprise 8-Page Journey', () => {
       expect(screen.getByText(/Make a Wish\.\.\./i)).toBeInTheDocument();
     });
 
-    // Invalid route redirects to #/welcome (already unlocked from prior navigation)
+    // Invalid route redirects to #/love-question (old welcome page removed)
     act(() => {
       window.location.hash = '#/non-existent-page';
       window.dispatchEvent(new HashChangeEvent('hashchange'));
     });
     await waitFor(() => {
-      expect(screen.getByText(/Happy Birthday, My Love!/i)).toBeInTheDocument();
+      expect(screen.getByText(/Do You Love Me\?/i)).toBeInTheDocument();
     });
-    expect(window.location.hash).toBe('#/welcome');
+    expect(window.location.hash).toBe('#/love-question');
   });
 
   it('opens all 3 gifts on Page 3, zooms letter on Page 6, and does not autoplay when returning to Page 7', async () => {
@@ -463,8 +457,9 @@ describe('Birthday Surprise 8-Page Journey', () => {
     unlockWithCinematicReveal();
 
     await waitFor(() => {
-      expect(screen.getByText(/Happy Birthday, My Love!/i)).toBeInTheDocument();
+      expect(screen.getByText(/Do You Love Me\?/i)).toBeInTheDocument();
     });
+    expect(screen.queryByText(/Happy Birthday, My Love!/i)).not.toBeInTheDocument();
 
     // Simulate browser refresh / direct reopen -> MUST show Secret Invitation again
     unmount();

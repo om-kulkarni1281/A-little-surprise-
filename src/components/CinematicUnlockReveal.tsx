@@ -620,7 +620,7 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
                   onClick={handleEnterClick}
                   className="cta-glow-btn mt-1 cursor-pointer rounded-full px-8 py-3.5 text-sm font-bold tracking-wide text-white shadow-[0_12px_36px_rgba(236,72,153,0.5)] sm:px-9 sm:py-4 sm:text-base lg:mt-4 lg:text-lg"
                 >
-                  Enter Your Birthday World ❤️
+                  ENTER YOUR BIRTHDAY WORLD ❤️
                 </motion.button>
               </div>
             </motion.div>

@@ -48,8 +48,8 @@ const ENTRANCE_UNLOCKED_KEY = 'birthday-surprise-entrance-unlocked-v1';
 
 const DEFAULT_STATE: PersistedState = {
   entranceUnlocked: false,
-  currentPage: 1,
-  maxReachedPage: 1,
+  currentPage: 2,
+  maxReachedPage: 2,
   openedGiftIds: [],
   quizQuestionIndex: 0,
   quizCompleted: false,
@@ -84,8 +84,8 @@ function loadInitialState(): PersistedState {
       ? { ...DEFAULT_STATE, ...JSON.parse(raw), entranceUnlocked: false }
       : { ...DEFAULT_STATE, entranceUnlocked: false };
     const { page, isInvalid } = parseHashPage();
-    if (isInvalid) {
-      return { ...parsed, currentPage: 1, entranceUnlocked: false };
+    if (isInvalid || page === 1) {
+      return { ...parsed, currentPage: 2, entranceUnlocked: false };
     }
     if (page) {
       return {
@@ -95,7 +95,11 @@ function loadInitialState(): PersistedState {
         entranceUnlocked: false,
       };
     }
-    return parsed;
+    return {
+      ...parsed,
+      currentPage: parsed.currentPage < 2 ? 2 : parsed.currentPage,
+      entranceUnlocked: false,
+    };
   } catch {
     return { ...DEFAULT_STATE, entranceUnlocked: false };
   }
@@ -145,10 +149,10 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({
   useEffect(() => {
     const handleHashChange = () => {
       const { page, isInvalid } = parseHashPage();
-      if (isInvalid) {
-        window.history.replaceState(null, '', PAGE_ROUTES[1]);
+      if (isInvalid || page === 1) {
+        window.history.replaceState(null, '', PAGE_ROUTES[2]);
         setState((prev) =>
-          prev.currentPage === 1 ? prev : { ...prev, currentPage: 1 }
+          prev.currentPage === 2 ? prev : { ...prev, currentPage: 2 }
         );
         return;
       }
@@ -171,9 +175,15 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   const unlockEntrance = useCallback(() => {
-    setState((prev) =>
-      prev.entranceUnlocked ? prev : { ...prev, entranceUnlocked: true }
-    );
+    setState((prev) => {
+      const nextPage: PageNumber = prev.currentPage > 2 ? prev.currentPage : 2;
+      return {
+        ...prev,
+        entranceUnlocked: true,
+        currentPage: nextPage,
+        maxReachedPage: nextPage > prev.maxReachedPage ? nextPage : prev.maxReachedPage,
+      };
+    });
   }, []);
 
   const goToPage = useCallback((page: PageNumber) => {
@@ -186,7 +196,7 @@ export const JourneyProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const goBack = useCallback(() => {
     setState((prev) => {
-      if (prev.currentPage <= 1) return prev;
+      if (prev.currentPage <= 2) return prev;
       return { ...prev, currentPage: (prev.currentPage - 1) as PageNumber };
     });
   }, []);

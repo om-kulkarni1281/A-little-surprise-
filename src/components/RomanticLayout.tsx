@@ -63,7 +63,7 @@ export const RomanticLayout: React.FC<RomanticLayoutProps> = ({ children }) => {
       <RomanticCursor />
 
       {/* Top Navigation & Page 5 Heart Indicator */}
-      {currentPage > 1 && (
+      {currentPage > 2 && (
         <header className="relative z-20 mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-4 pt-4 sm:px-6 sm:pt-5">
           <div className="flex min-w-[76px] items-center">
             <button

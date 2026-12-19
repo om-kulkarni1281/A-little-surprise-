@@ -3,7 +3,6 @@ import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { RomanticLayout } from './components/RomanticLayout';
 import { SecretEntrance } from './components/SecretEntrance';
 import { JourneyProvider, useJourney } from './context/JourneyContext';
-import { BirthdayWelcome } from './pages/BirthdayWelcome';
 import { ChooseGift } from './pages/ChooseGift';
 import { CuteQuestion } from './pages/CuteQuestion';
 import { FinalSurprise } from './pages/FinalSurprise';
@@ -21,7 +20,6 @@ const PageRouter: React.FC = () => {
     }
     switch (currentPage) {
       case 1:
-        return <BirthdayWelcome />;
       case 2:
         return <CuteQuestion />;
       case 3:
