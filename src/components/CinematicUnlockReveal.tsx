@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import confetti from 'canvas-confetti';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Heart, Sparkles } from 'lucide-react';
+import { BirthdayWorld3D } from './BirthdayWorld3D';
 import { SITE_ASSETS } from '../data/content';
 
 type RevealPhase = 'arrow' | 'pop' | 'celebration';
@@ -13,65 +14,13 @@ interface CinematicUnlockRevealProps {
 
 const HEADING_LETTERS = Array.from('HAPPY BIRTHDAY');
 
-interface StageBalloon {
-  id: number;
-  left?: string;
-  right?: string;
-  bottom: string;
-  size: number;
-  depth: 'back' | 'front';
-  enterX: number;
-  enterY: number;
-  delay: number;
-  floatDuration: number;
-  colorLight: string;
-  colorMid: string;
-  colorDark: string;
-}
-
-const STAGE_BALLOONS: StageBalloon[] = [
-  // Left cluster (layered back & front)
-  { id: 1, left: '4%', bottom: '8%', size: 68, depth: 'back', enterX: -90, enterY: 120, delay: 0.25, floatDuration: 4.8, colorLight: '#ffe4e6', colorMid: '#f472b6', colorDark: '#831843' },
-  { id: 2, left: '11%', bottom: '28%', size: 84, depth: 'front', enterX: -110, enterY: 90, delay: 0.35, floatDuration: 5.4, colorLight: '#fef3c7', colorMid: '#f59e0b', colorDark: '#92400e' },
-  { id: 3, left: '18%', bottom: '4%', size: 60, depth: 'back', enterX: -60, enterY: 140, delay: 0.45, floatDuration: 4.4, colorLight: '#f3e8ff', colorMid: '#c084fc', colorDark: '#581c87' },
-  { id: 4, left: '6%', bottom: '56%', size: 54, depth: 'back', enterX: -80, enterY: 40, delay: 0.55, floatDuration: 5.1, colorLight: '#ffe4e6', colorMid: '#fb7185', colorDark: '#9f1239' },
-  // Right cluster (layered back & front)
-  { id: 5, right: '4%', bottom: '10%', size: 70, depth: 'back', enterX: 90, enterY: 120, delay: 0.3, floatDuration: 5.0, colorLight: '#ffe4e6', colorMid: '#fb7185', colorDark: '#881337' },
-  { id: 6, right: '11%', bottom: '30%', size: 82, depth: 'front', enterX: 110, enterY: 90, delay: 0.4, floatDuration: 5.6, colorLight: '#fde68a', colorMid: '#eab308', colorDark: '#854d0e' },
-  { id: 7, right: '18%', bottom: '5%', size: 58, depth: 'back', enterX: 60, enterY: 140, delay: 0.5, floatDuration: 4.6, colorLight: '#fce7f3', colorMid: '#ec4899', colorDark: '#831843' },
-  { id: 8, right: '7%', bottom: '58%', size: 56, depth: 'back', enterX: 80, enterY: 40, delay: 0.6, floatDuration: 5.2, colorLight: '#f3e8ff', colorMid: '#d8b4fe', colorDark: '#6b21a8' },
-];
-
-const ARCH_LIGHTS = [
-  { x: 105, y: 290 },
-  { x: 116, y: 220 },
-  { x: 145, y: 158 },
-  { x: 192, y: 108 },
-  { x: 252, y: 74 },
-  { x: 320, y: 58 },
-  { x: 388, y: 74 },
-  { x: 448, y: 108 },
-  { x: 495, y: 158 },
-  { x: 524, y: 220 },
-  { x: 535, y: 290 },
-];
-
 const GOLD_CONFETTI = [
-  { id: 1, left: '14%', delay: 0.1, duration: 5.8, color: '#fde68a' },
-  { id: 2, left: '26%', delay: 1.4, duration: 6.4, color: '#f9a8d4' },
+  { id: 1, left: '12%', delay: 0.1, duration: 5.8, color: '#fde68a' },
+  { id: 2, left: '24%', delay: 1.4, duration: 6.4, color: '#f9a8d4' },
   { id: 3, left: '38%', delay: 0.7, duration: 5.5, color: '#fef3c7' },
-  { id: 4, left: '52%', delay: 2.0, duration: 6.2, color: '#fb7185' },
-  { id: 5, left: '66%', delay: 0.4, duration: 5.9, color: '#fde68a' },
-  { id: 6, left: '78%', delay: 1.7, duration: 6.6, color: '#e9d5ff' },
-  { id: 7, left: '88%', delay: 1.0, duration: 5.7, color: '#fef3c7' },
-];
-
-const STAGE_SPARKLES = [
-  { id: 1, left: '20%', top: '24%', size: 14, delay: 0.2 },
-  { id: 2, left: '79%', top: '22%', size: 12, delay: 0.9 },
-  { id: 3, left: '30%', top: '68%', size: 11, delay: 1.5 },
-  { id: 4, left: '72%', top: '64%', size: 13, delay: 0.5 },
-  { id: 5, left: '48%', top: '16%', size: 10, delay: 1.2 },
+  { id: 4, left: '54%', delay: 2.0, duration: 6.2, color: '#fb7185' },
+  { id: 5, left: '68%', delay: 0.4, duration: 5.9, color: '#fde68a' },
+  { id: 6, left: '82%', delay: 1.7, duration: 6.6, color: '#e9d5ff' },
 ];
 
 const POP_PARTICLES = Array.from({ length: 24 }, (_, i) => {
@@ -108,14 +57,6 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
     if (typeof window === 'undefined') return false;
     return window.innerWidth < 640;
   }, []);
-
-  const visibleBalloons = useMemo(
-    () =>
-      isCompactViewport
-        ? STAGE_BALLOONS.filter((b) => [1, 2, 5, 6].includes(b.id))
-        : STAGE_BALLOONS,
-    [isCompactViewport]
-  );
 
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
@@ -177,29 +118,17 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
       style={{ perspective: '1200px' }}
       className="fixed inset-0 z-[150] flex items-center justify-center overflow-hidden bg-[#1a0826]"
     >
-      {/* Shared Romantic Sunset Background blended softly for continuity */}
+      {/* Shared Romantic Sunset Background blended softly */}
       <div
         aria-hidden="true"
         style={{ backgroundImage: `url('${SITE_ASSETS.background}')` }}
         className={`pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat transition-all duration-1000 ${
-          phase === 'celebration' ? 'opacity-45 brightness-95' : 'opacity-25 brightness-60'
+          phase === 'celebration' ? 'opacity-35 brightness-90' : 'opacity-25 brightness-60'
         }`}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(190,24,93,0.42),rgba(34,10,48,0.88)_62%,rgba(16,4,24,0.96))]"
-      />
-
-      {/* Ambient Cinematic Spotlight */}
-      <motion.div
-        aria-hidden="true"
-        animate={
-          prefersReducedMotion
-            ? undefined
-            : { scale: [1, 1.12, 1], opacity: [0.45, 0.78, 0.45] }
-        }
-        transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none absolute h-[70vmax] w-[70vmax] rounded-full bg-[radial-gradient(circle,rgba(253,230,138,0.22),rgba(236,72,153,0.2)_40%,transparent_72%)] blur-2xl"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(190,24,93,0.38),rgba(32,10,46,0.86)_62%,rgba(14,4,22,0.96))]"
       />
 
       {/* SCENE 2 — Curved Magical Arrow Flight & Heart Balloon */}
@@ -211,7 +140,6 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
             transition={{ duration: 0.25 }}
             className="pointer-events-none relative h-full w-full"
           >
-            {/* Destination: Floating Pink Heart-Shaped Balloon */}
             <motion.div
               initial={{ scale: 0.4, opacity: 0, y: 30 }}
               animate={{
@@ -263,7 +191,6 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
               </svg>
             </motion.div>
 
-            {/* Curved Glowing Golden Magical Arrow */}
             <motion.div
               initial={{
                 left: '-12%',
@@ -379,7 +306,7 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
         )}
       </AnimatePresence>
 
-      {/* SCENE 4 & 5 — Luxury 3D Birthday Celebration Stage */}
+      {/* SCENE 4 & 5 — True Three.js 3D Birthday World */}
       <AnimatePresence>
         {phase === 'celebration' && (
           <motion.div
@@ -387,74 +314,14 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6 }}
-            style={{ perspective: '1200px' }}
-            className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden px-5 text-center"
+            className="relative flex h-full w-full flex-col items-center justify-between px-4 py-7 text-center sm:py-10"
           >
-            {/* Illuminated Golden Celebration Arch + Fairy Lights */}
-            <motion.div
-              aria-hidden="true"
-              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.94 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.9, ease: 'easeOut' }}
-              className="pointer-events-none fixed inset-x-0 bottom-0 flex justify-center"
-            >
-              <svg
-                viewBox="0 0 640 420"
-                className="h-[74vh] w-[96vw] max-w-[780px] opacity-90"
-                fill="none"
-              >
-                <defs>
-                  <linearGradient id="archGoldGrad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#fde68a" stopOpacity="0.85" />
-                    <stop offset="50%" stopColor="#f9a8d4" stopOpacity="0.65" />
-                    <stop offset="100%" stopColor="#fde68a" stopOpacity="0.85" />
-                  </linearGradient>
-                  <radialGradient id="archGlow" cx="50%" cy="45%" r="50%">
-                    <stop offset="0%" stopColor="#fde68a" stopOpacity="0.16" />
-                    <stop offset="60%" stopColor="#ec4899" stopOpacity="0.08" />
-                    <stop offset="100%" stopColor="#000000" stopOpacity="0" />
-                  </radialGradient>
-                </defs>
-                <ellipse cx="320" cy="240" rx="250" ry="190" fill="url(#archGlow)" />
-                <path
-                  d="M100 420 L100 280 C100 135 200 52 320 52 C440 52 540 135 540 280 L540 420"
-                  stroke="url(#archGoldGrad)"
-                  strokeWidth="2.5"
-                />
-                <path
-                  d="M114 420 L114 282 C114 148 206 66 320 66 C434 66 526 148 526 282 L526 420"
-                  stroke="rgba(253,230,138,0.32)"
-                  strokeWidth="1.2"
-                  strokeDasharray="6 6"
-                />
-                {ARCH_LIGHTS.map((pt, idx) => (
-                  <motion.g key={idx}>
-                    <circle cx={pt.x} cy={pt.y} r="9" fill="rgba(253,230,138,0.2)" />
-                    <motion.circle
-                      cx={pt.x}
-                      cy={pt.y}
-                      r="3.8"
-                      fill="#fef3c7"
-                      animate={
-                        prefersReducedMotion
-                          ? undefined
-                          : { opacity: [0.55, 1, 0.55], scale: [0.9, 1.25, 0.9] }
-                      }
-                      transition={{
-                        duration: 2.2 + (idx % 3) * 0.5,
-                        delay: idx * 0.16,
-                        repeat: Infinity,
-                        ease: 'easeInOut',
-                      }}
-                    />
-                  </motion.g>
-                ))}
-              </svg>
-            </motion.div>
+            {/* Full-Viewport Three.js 3D Scene (Glass Heart Balloon, Cake, Gifts, Roses) */}
+            <BirthdayWorld3D />
 
-            {/* Falling Golden Confetti & Ambient Sparkles */}
+            {/* Subtle Falling Golden Confetti */}
             {!prefersReducedMotion && (
-              <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+              <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-10 overflow-hidden">
                 {GOLD_CONFETTI.map((c) => (
                   <motion.span
                     key={c.id}
@@ -464,7 +331,7 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
                       x: [0, c.id % 2 === 0 ? 22 : -22, 0],
                       rotate: [0, 360],
                       rotateX: [0, 260],
-                      opacity: [0, 0.9, 0.85, 0],
+                      opacity: [0, 0.85, 0.8, 0],
                     }}
                     transition={{
                       duration: c.duration,
@@ -475,240 +342,95 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
                     className="absolute h-2.5 w-1.5 rounded-sm shadow-[0_0_8px_rgba(253,230,138,0.5)]"
                   />
                 ))}
-
-                {STAGE_SPARKLES.map((sp) => (
-                  <motion.div
-                    key={sp.id}
-                    style={{ left: sp.left, top: sp.top }}
-                    animate={{
-                      opacity: [0.25, 0.95, 0.25],
-                      scale: [0.8, 1.2, 0.8],
-                    }}
-                    transition={{
-                      duration: 3.1,
-                      delay: sp.delay,
-                      repeat: Infinity,
-                      ease: 'easeInOut',
-                    }}
-                    className="absolute text-amber-200"
-                  >
-                    <Sparkles style={{ width: sp.size, height: sp.size }} />
-                  </motion.div>
-                ))}
               </div>
             )}
 
-            {/* Depth-Layered 3D Balloon Clusters (Back & Front) */}
-            <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-              {visibleBalloons.map((b) => (
-                <motion.div
-                  key={b.id}
-                  style={{
-                    left: b.left,
-                    right: b.right,
-                    bottom: b.bottom,
-                    zIndex: b.depth === 'front' ? 20 : 5,
-                    filter: b.depth === 'back' ? 'blur(0.5px) brightness(0.9)' : undefined,
-                  }}
-                  initial={
-                    prefersReducedMotion
-                      ? { opacity: 1 }
-                      : { x: b.enterX, y: b.enterY, opacity: 0, scale: 0.78 }
-                  }
-                  animate={{
-                    x: 0,
-                    y: prefersReducedMotion ? 0 : [0, -14, 0],
-                    rotate: prefersReducedMotion ? 0 : [0, b.id % 2 === 0 ? 4 : -4, 0],
-                    opacity: 1,
-                    scale: 1,
-                  }}
-                  transition={{
-                    x: { duration: 1.0, delay: b.delay, ease: [0.22, 1, 0.36, 1] },
-                    opacity: { duration: 0.8, delay: b.delay },
-                    scale: { duration: 0.9, delay: b.delay, ease: 'easeOut' },
-                    y: {
-                      duration: b.floatDuration,
-                      delay: b.delay,
-                      repeat: Infinity,
-                      ease: 'easeInOut',
-                    },
-                    rotate: {
-                      duration: b.floatDuration + 0.6,
-                      delay: b.delay,
-                      repeat: Infinity,
-                      ease: 'easeInOut',
-                    },
-                  }}
-                  className="absolute"
-                >
-                  <svg
-                    width={b.size}
-                    height={Math.round(b.size * 1.48)}
-                    viewBox="0 0 64 96"
-                    className="drop-shadow-[0_16px_26px_rgba(12,2,22,0.5)]"
-                  >
-                    <defs>
-                      <radialGradient id={`stage-balloon-${b.id}`} cx="32%" cy="26%" r="72%">
-                        <stop offset="0%" stopColor={b.colorLight} stopOpacity="0.95" />
-                        <stop offset="42%" stopColor={b.colorMid} />
-                        <stop offset="100%" stopColor={b.colorDark} />
-                      </radialGradient>
-                    </defs>
-                    <path
-                      d="M32 62 Q24 78 36 94"
-                      fill="none"
-                      stroke="rgba(253,230,138,0.62)"
-                      strokeWidth="1.5"
-                    />
-                    <ellipse cx="32" cy="31" rx="24" ry="28" fill={`url(#stage-balloon-${b.id})`} />
-                    <path d="M27 58 L37 58 L32 64 Z" fill={b.colorDark} />
-                    <ellipse
-                      cx="22"
-                      cy="20"
-                      rx="5"
-                      ry="10"
-                      transform="rotate(-24 22 20)"
-                      fill="rgba(255,255,255,0.45)"
-                    />
-                  </svg>
-                </motion.div>
-              ))}
-            </div>
-
-            {/* Translucent Glowing Heart Hero Balloon Behind Typography */}
-            <motion.div
-              aria-hidden="true"
-              initial={prefersReducedMotion ? { opacity: 0.45 } : { opacity: 0, scale: 0.65 }}
-              animate={{
-                opacity: [0.42, 0.56, 0.42],
-                scale: prefersReducedMotion ? 1 : [1, 1.05, 1],
-                y: prefersReducedMotion ? 0 : [0, -8, 0],
-              }}
-              transition={{
-                delay: 0.65,
-                duration: 4.2,
-                repeat: Infinity,
-                ease: 'easeInOut',
-              }}
-              className="pointer-events-none absolute top-[43%] left-1/2 -translate-x-1/2 -translate-y-1/2"
-            >
-              <svg
-                viewBox="0 0 200 190"
-                className="h-56 w-60 drop-shadow-[0_0_52px_rgba(244,114,182,0.5)] sm:h-72 sm:w-80"
+            {/* Top Typography — Clear Above the 3D Hero Heart & Cake */}
+            <div className="relative z-20 flex max-w-3xl flex-col items-center">
+              <h1
+                aria-label="HAPPY BIRTHDAY"
+                className="font-handwritten glow-pink-text inline-flex flex-wrap items-center justify-center text-4xl leading-none font-bold tracking-wide text-cream drop-shadow-[0_10px_28px_rgba(236,72,153,0.45)] sm:text-6xl"
               >
-                <defs>
-                  <radialGradient id="heroGlassHeart" cx="38%" cy="30%" r="68%">
-                    <stop offset="0%" stopColor="#fff1f2" stopOpacity="0.6" />
-                    <stop offset="40%" stopColor="#f472b6" stopOpacity="0.32" />
-                    <stop offset="85%" stopColor="#9d174d" stopOpacity="0.2" />
-                    <stop offset="100%" stopColor="#fde68a" stopOpacity="0.15" />
-                  </radialGradient>
-                </defs>
-                <path
-                  d="M100 164 C100 164 24 110 24 62 C24 30 48 14 74 22 C88 26 96 36 100 48 C104 36 112 26 126 22 C152 14 176 30 176 62 C176 110 100 164 100 164 Z"
-                  fill="url(#heroGlassHeart)"
-                  stroke="rgba(253,230,138,0.45)"
-                  strokeWidth="1.8"
-                />
-                <ellipse
-                  cx="62"
-                  cy="54"
-                  rx="11"
-                  ry="22"
-                  transform="rotate(-28 62 54)"
-                  fill="rgba(255,255,255,0.28)"
-                />
-              </svg>
-            </motion.div>
-
-            {/* Center Stage Typography & Premium 3D CTA */}
-            <div className="relative z-30 flex max-w-3xl flex-col items-center">
-              <div className="flex flex-wrap items-center justify-center gap-x-2">
-                <h1
-                  aria-label="HAPPY BIRTHDAY"
-                  className="font-handwritten glow-pink-text inline-flex flex-wrap items-center justify-center text-5xl leading-none font-bold tracking-wide text-cream drop-shadow-[0_10px_28px_rgba(236,72,153,0.45)] sm:text-7xl"
-                >
-                  {HEADING_LETTERS.map((char, idx) => (
-                    <motion.span
-                      key={`${char}-${idx}`}
-                      initial={
-                        prefersReducedMotion
-                          ? { opacity: 1 }
-                          : { opacity: 0, y: 26, rotateX: 50, scale: 0.88 }
-                      }
-                      animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
-                      transition={{
-                        delay: prefersReducedMotion ? 0 : 0.45 + idx * 0.045,
-                        duration: 0.45,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                      className={`inline-block ${char === ' ' ? 'w-3 sm:w-5' : ''}`}
-                    >
-                      {char === ' ' ? '\u00A0' : char}
-                    </motion.span>
-                  ))}
+                {HEADING_LETTERS.map((char, idx) => (
                   <motion.span
-                    initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.4 }}
-                    animate={{ opacity: 1, scale: 1 }}
+                    key={`${char}-${idx}`}
+                    initial={
+                      prefersReducedMotion
+                        ? { opacity: 1 }
+                        : { opacity: 0, y: 20, rotateX: 45, scale: 0.9 }
+                    }
+                    animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
                     transition={{
-                      delay: prefersReducedMotion ? 0 : 1.15,
-                      type: 'spring',
-                      stiffness: 260,
-                      damping: 16,
+                      delay: prefersReducedMotion ? 0 : 0.35 + idx * 0.04,
+                      duration: 0.4,
+                      ease: [0.22, 1, 0.36, 1],
                     }}
-                    className="ml-2 inline-flex items-center align-middle"
+                    className={`inline-block ${char === ' ' ? 'w-2.5 sm:w-4' : ''}`}
                   >
-                    <Heart className="h-9 w-9 fill-rose-400 text-rose-200 drop-shadow-[0_0_16px_rgba(251,113,133,0.85)] sm:h-12 sm:w-12" />
+                    {char === ' ' ? '\u00A0' : char}
                   </motion.span>
-                </h1>
-              </div>
+                ))}
+                <motion.span
+                  initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.4 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{
+                    delay: prefersReducedMotion ? 0 : 1.0,
+                    type: 'spring',
+                    stiffness: 260,
+                    damping: 16,
+                  }}
+                  className="ml-2 inline-flex items-center align-middle"
+                >
+                  <Heart className="h-7 w-7 fill-rose-400 text-rose-200 drop-shadow-[0_0_16px_rgba(251,113,133,0.85)] sm:h-10 sm:w-10" />
+                </motion.span>
+              </h1>
 
               <motion.p
-                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{
-                  delay: prefersReducedMotion ? 0 : 1.25,
-                  duration: 0.6,
+                  delay: prefersReducedMotion ? 0 : 1.15,
+                  duration: 0.55,
                   ease: 'easeOut',
                 }}
-                className="font-serif-romantic glow-gold-text mt-4 text-2xl tracking-wide text-amber-200 italic sm:text-4xl"
+                className="font-serif-romantic glow-gold-text mt-2 text-xl tracking-wide text-amber-200 italic sm:text-3xl"
               >
                 Today is your special day! ✨
               </motion.p>
-
-              {/* Premium 3D Button */}
-              <motion.button
-                type="button"
-                initial={
-                  prefersReducedMotion
-                    ? { opacity: 1 }
-                    : { opacity: 0, y: 20, scale: 0.92 }
-                }
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{
-                  delay: prefersReducedMotion ? 0 : 1.55,
-                  type: 'spring',
-                  stiffness: 230,
-                  damping: 18,
-                }}
-                whileHover={
-                  prefersReducedMotion ? undefined : { y: -3, scale: 1.04 }
-                }
-                whileTap={
-                  prefersReducedMotion ? undefined : { y: 1, scale: 0.97 }
-                }
-                onClick={handleEnterClick}
-                className="relative mt-10 cursor-pointer overflow-hidden rounded-full border border-amber-200/60 bg-gradient-to-r from-rose-500 via-pink-500 to-amber-400 px-9 py-4 text-base font-bold tracking-wide text-white shadow-[0_6px_0_rgba(131,24,67,0.75),0_18px_40px_rgba(236,72,153,0.5)] transition hover:shadow-[0_6px_0_rgba(131,24,67,0.75),0_22px_48px_rgba(251,191,36,0.5)] sm:text-lg"
-              >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-4 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/80 to-transparent"
-                />
-                <span className="relative z-10 inline-flex items-center gap-2">
-                  Enter Your Birthday World ❤️
-                </span>
-              </motion.button>
             </div>
+
+            {/* Bottom Premium 3D CTA */}
+            <motion.button
+              type="button"
+              initial={
+                prefersReducedMotion
+                  ? { opacity: 1 }
+                  : { opacity: 0, y: 20, scale: 0.92 }
+              }
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{
+                delay: prefersReducedMotion ? 0 : 1.45,
+                type: 'spring',
+                stiffness: 230,
+                damping: 18,
+              }}
+              whileHover={
+                prefersReducedMotion ? undefined : { y: -3, scale: 1.04 }
+              }
+              whileTap={
+                prefersReducedMotion ? undefined : { y: 1, scale: 0.97 }
+              }
+              onClick={handleEnterClick}
+              className="relative z-20 cursor-pointer overflow-hidden rounded-full border border-amber-200/60 bg-gradient-to-r from-rose-500 via-pink-500 to-amber-400 px-9 py-3.5 text-sm font-bold tracking-wide text-white shadow-[0_6px_0_rgba(131,24,67,0.75),0_18px_40px_rgba(236,72,153,0.5)] transition hover:shadow-[0_6px_0_rgba(131,24,67,0.75),0_22px_48px_rgba(251,191,36,0.5)] sm:px-10 sm:py-4 sm:text-base"
+            >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-4 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/80 to-transparent"
+              />
+              <span className="relative z-10 inline-flex items-center gap-2">
+                Enter Your Birthday World ❤️
+              </span>
+            </motion.button>
           </motion.div>
         )}
       </AnimatePresence>
