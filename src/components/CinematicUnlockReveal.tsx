@@ -510,7 +510,7 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
                 const ny = e.clientY / window.innerHeight - 0.5;
                 setParallax({ x: nx * 12, y: ny * 8 });
               }}
-              className="relative z-10 mx-auto grid max-h-[94dvh] w-full max-w-6xl grid-cols-1 items-center gap-5 overflow-y-auto px-5 py-6 text-center lg:grid-cols-[3fr_2fr] lg:gap-x-10 lg:gap-y-4 lg:px-10 lg:text-left"
+              className="relative z-10 mx-auto grid max-h-dvh w-full max-w-6xl grid-cols-1 items-center gap-5 overflow-y-auto px-5 py-5 text-center lg:h-dvh lg:grid-cols-[3fr_2fr] lg:gap-x-10 lg:gap-y-4 lg:overflow-hidden lg:px-10 lg:py-4 lg:text-left"
             >
               {/* LEFT (60%) — Birthday Heading & Message */}
               <div className="order-1 flex flex-col items-center lg:col-start-1 lg:row-start-1 lg:items-start lg:self-end">
@@ -599,7 +599,7 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
                     WebkitMaskImage:
                       'radial-gradient(ellipse 76% 80% at 50% 42%, black 52%, transparent 100%)',
                   }}
-                  className="block max-h-[42dvh] w-full select-none object-cover object-[center_18%] lg:max-h-[72dvh]"
+                  className="block max-h-[42dvh] w-full select-none object-cover object-[center_18%] lg:max-h-[68dvh]"
                 />
               </motion.div>
 
