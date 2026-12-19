@@ -529,7 +529,7 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
 
                 <h1
                   aria-label="HAPPY BIRTHDAY"
-                  className="font-handwritten glow-pink-text inline-flex flex-wrap items-center justify-center text-4xl leading-tight font-bold tracking-wide text-cream drop-shadow-[0_10px_28px_rgba(236,72,153,0.5)] sm:text-6xl lg:justify-start xl:text-7xl"
+                  className="font-handwritten glow-pink-text inline-flex max-w-full flex-nowrap items-center justify-center whitespace-nowrap text-[clamp(1.7rem,4.1vw,4rem)] leading-tight font-bold tracking-wide text-cream drop-shadow-[0_10px_28px_rgba(236,72,153,0.5)] lg:justify-start"
                 >
                   {HEADING_LETTERS.map((char, idx) => (
                     <motion.span
@@ -541,7 +541,7 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
                         duration: 0.4,
                         ease: 'easeOut',
                       }}
-                      className={`inline-block ${char === ' ' ? 'w-2.5 sm:w-4' : ''}`}
+                      className={`inline-block shrink-0 ${char === ' ' ? 'w-2 sm:w-3' : ''}`}
                     >
                       {char === ' ' ? '\u00A0' : char}
                     </motion.span>
@@ -550,9 +550,9 @@ export const CinematicUnlockReveal: React.FC<CinematicUnlockRevealProps> = ({
                     initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.4 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: prefersReducedMotion ? 0 : 0.8, type: 'spring' }}
-                    className="ml-2 inline-flex items-center"
+                    className="ml-1.5 inline-flex shrink-0 items-center sm:ml-2.5"
                   >
-                    <Heart className="h-8 w-8 fill-rose-400 text-rose-200 sm:h-10 sm:w-10" />
+                    <Heart className="h-[0.76em] w-[0.76em] fill-rose-400 text-rose-200" />
                   </motion.span>
                 </h1>
 
